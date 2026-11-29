@@ -17,6 +17,10 @@ RabbitNotation is in early development. The repository currently includes:
 - React Router routes for the home page, an Algorithms placeholder, and a
   not-found page.
 - A floating desktop navbar with category dropdowns and a mobile navigation panel.
+- A responsive homepage with a hero illustration, category cards, learning steps,
+  and a contribution panel.
+- A shared footer with category navigation and a GitHub link.
+- Smooth anchor scrolling and animations that respect reduced-motion preferences.
 - Shared dark-theme colors and typography using Tailwind CSS v4.
 - ESLint, TypeScript checking, and Prettier formatting commands.
 - Thirteen tests covering page rendering and desktop and mobile navigation

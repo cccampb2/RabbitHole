@@ -107,19 +107,21 @@ Read the existing [App test](../src/App.test.tsx) as a worked example:
 1. `it` registers a named test. Vitest executes the function passed to it.
 2. `render` mounts `App` inside a `MemoryRouter` with an initial route. The router
    supplies the context needed by the component's routes and links.
-3. `screen.getByRole("heading", { level: 1 })` finds the level-one heading.
-4. `within(heading).getByText("bit", { exact: true })` searches only inside that
-   heading for the branded text. This avoids matching the wordmark in the header.
+3. `screen.getByRole("heading", { level: 1 })` finds the level-one heading. The
+   test checks that it contains "Go deeper" and "Understand everything."
+4. `screen.getByRole("link", { name: "RabbitNotation home" })` finds the header's
+   home link. `within(homeLink).getByText("bit", { exact: true })` searches only
+   inside that link for the branded text, avoiding the footer wordmark.
 5. `expect(...)` starts an assertion, and its matcher states the expected result.
 
 For example:
 
 ```ts
-expect(heading).toHaveTextContent("RabbitNotation");
+expect(homeLink).toHaveTextContent("RabbitNotation");
 ```
 
-This checks whether the element's text contains `RabbitNotation`. The class assertion
-in the App test checks for a particular class within the element's class list.
+This checks whether the home link's text contains `RabbitNotation`. The class
+assertion checks that the branded `bit` span has `text-brand` in its class list.
 
 Aim for one behavior per `it` block. Related assertions can belong in the same
 test. `describe` can group related tests as a suite grows.

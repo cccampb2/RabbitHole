@@ -12,8 +12,16 @@
   --color-accent-secondary: #5eead4;
   --shadow-navbar: 0 12px 40px #0008, inset 0 1px #ffffff0d;
   --shadow-dropdown: 0 18px 50px #0009, inset 0 1px #ffffff0b;
+  --shadow-hero-ring: 0 0 22px #8b5cf622, inset 0 0 18px #8b5cf611;
+  --animate-hero-ring: heroRingPulse 8s ease-in-out infinite;
 
   --animate-menu-in: menuIn 180ms ease-out;
+
+  @keyframes heroRingPulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
 
   @keyframes menuIn {
     0% {
@@ -43,5 +51,14 @@
   ::selection {
     background-color: var(--color-brand);
     color: var(--color-page);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 4px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
   }
 }
