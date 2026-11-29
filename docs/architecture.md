@@ -1,9 +1,9 @@
 # Architecture
 
 RabbitNotation is a frontend application built with React, TypeScript, and Vite.
-The current foundation includes routing, shared layout components, and responsive
-navigation. Most category pages, lessons, algorithms, execution traces, playback,
-and visualizers remain planned work.
+The current foundation includes routing, a responsive homepage, shared layout
+components, navigation, and a footer. Most category pages, lessons, algorithms,
+execution traces, playback, and visualizers remain planned work.
 
 This document separates the current implementation from the intended direction.
 Update it as those boundaries become real code.
@@ -20,9 +20,8 @@ index.html -> src/main.tsx -> src/App.tsx
   reference, and the `root` element where React mounts.
 - [`src/main.tsx`](../src/main.tsx) imports global CSS, creates the React root, and
   renders `App` inside `StrictMode` and React Router's `BrowserRouter`.
-- [`src/App.tsx`](../src/App.tsx) composes the shared header, the main content
-  region, a centered container, and the route definitions. It provides space
-  above the content for the fixed header.
+- [`src/App.tsx`](../src/App.tsx) composes the shared header, main content region
+  with route definitions, and shared footer. Pages own their content containers.
 - `public/` contains static assets, including the rabbit favicon used by the HTML
   document.
 
@@ -31,17 +30,36 @@ The application is currently frontend-only. Vite produces static assets in
 
 ## Current components and pages
 
-| File                                                                          | Responsibility                                                                                            |
-| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)   | Centers content within a maximum width of 1160px and provides responsive horizontal padding.              |
-| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx) | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links. |
-| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)             | Renders the shared RabbitNotation wordmark.                                                               |
-| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                             | Displays the introductory heading and description.                                                        |
-| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                         | Exports `AlgorithmsPage`, currently a heading and introductory paragraph.                                 |
-| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                     | Displays a not-found message and a link home.                                                             |
+| File                                                                                        | Responsibility                                                                                              |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                 | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                |
+| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)               | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.   |
+| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)               | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.             |
+| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                           | Renders the shared RabbitNotation wordmark.                                                                 |
+| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)           | Renders the shared section heading, eyebrow, and description from props.                                    |
+| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                       | Composes the responsive headline, description, action links, note, and illustration.                        |
+| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)       | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.         |
+| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)           | Owns the category card data, section heading, and responsive grid.                                          |
+| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)               | Renders a category link using its text, icon, destination, and accent-color props.                          |
+| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)               | Owns the learning-step data and responsive grid within a full-width section background.                     |
+| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)               | Renders one numbered learning step using its icon, title, and description props.                            |
+| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx) | Composes the contribution artwork, heading, description, and GitHub link.                                   |
+| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                           | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing. |
+| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                       | Exports `AlgorithmsPage`, currently a heading and introductory paragraph.                                   |
+| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                   | Displays a not-found message and a link home.                                                               |
 
-Page components supply their own content; `App` supplies the shared main region
-and container. This keeps the header and page gutters consistent across routes.
+`App` supplies the shared header, main region, and footer. Page components own
+their top spacing and use `Container` where content needs the shared width and
+gutters. The home page groups the hero and category section in one container.
+`LearningLoop` and `ContributionSection` sit outside that container and each
+provide their own inner container. This lets the learning loop's background and
+borders span the viewport while its content stays aligned with the other
+sections. The Algorithms and not-found pages each provide their own container,
+and `SiteFooter` owns its container outside the main region. The hero handles its
+internal layout without adding another page offset.
+
+The homepage layouts and footer switch to their desktop arrangements at 801px.
+The header separately uses Tailwind's default `md` breakpoint at 768px.
 
 ## Routing and static hosting
 
@@ -100,15 +118,21 @@ preferences. Icons come from `react-icons`.
 colors and Arial font stack in an `@theme` block. Components use utilities such as
 `text-brand` and `text-text-secondary` instead of repeating color values.
 
-The `@layer base` block provides document-wide defaults and text-selection colors.
-Keeping those defaults in the base layer allows utility classes to override them.
-Use regular CSS when a custom animation or other specific behavior needs it.
+The `@layer base` block provides document-wide defaults, text-selection colors,
+and a visible keyboard-focus outline. It enables smooth anchor scrolling only
+when the user has not requested reduced motion. `ExploreSection` uses
+`scroll-mt-28` to leave space above the section when the hero's `#explore` link
+scrolls to it. Keeping defaults in the base layer allows utility classes to
+override them. Use regular CSS when a custom animation or other specific
+behavior needs it.
 
 The current wordmark emphasizes `bit` using the brand color `#9B7BFF`; `Rab` and
 `Notation` inherit the primary text color `#F2F3F5`. Shared shadow and animation
-tokens support the header, while arbitrary-value utilities retain its specific
-surface colors, borders, and dimensions. Extend the existing layout and UI
-components when new pages need shared behavior.
+tokens support the header and hero illustration, while arbitrary-value utilities
+retain specific surface colors, borders, and dimensions. The hero ring pulse and
+link hover movement respect reduced-motion preferences. Decorative illustrations
+are hidden from screen readers. Extend the existing layout and UI components when
+new pages need shared behavior.
 
 ## Tooling and quality checks
 
@@ -191,6 +215,5 @@ the system. Bubble Sort will be the first complete algorithm lesson.
   isolation and resource-limit design. It should produce the same trace contract
   consumed by playback and visualizers.
 
-Continue the website foundation by adding category content, basic educational
-pages, and the remaining shared website sections. Complex visualizations belong
-to later milestones.
+Continue the website foundation by adding category content and basic educational
+pages. Complex visualizations belong to later milestones.

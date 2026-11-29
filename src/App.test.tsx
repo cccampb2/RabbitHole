@@ -10,9 +10,13 @@ it("renders the main heading", () => {
     </MemoryRouter>,
   );
   const heading = screen.getByRole("heading", { level: 1 });
-  const brandedText = within(heading).getByText("bit", { exact: true });
+  expect(heading).toHaveTextContent("Go deeper");
+  expect(heading).toHaveTextContent("Understand everything.");
+
+  const homeLink = screen.getByRole("link", { name: "RabbitNotation home" });
+  const brandedText = within(homeLink).getByText("bit", { exact: true });
+  expect(homeLink).toHaveTextContent("RabbitNotation");
   expect(brandedText).toHaveClass("text-brand");
-  expect(heading).toHaveTextContent("RabbitNotation");
 });
 
 it("shows a not-found page for an unknown URL", () => {
