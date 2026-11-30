@@ -2,6 +2,7 @@ import { it, expect } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import App from "./App";
 import { MemoryRouter } from "react-router";
+import userEvent from "@testing-library/user-event";
 
 it("renders the main heading", () => {
   render(
@@ -35,6 +36,35 @@ it("renders the algorithms directory at /algorithms", () => {
       <App />
     </MemoryRouter>,
   );
+
+  const heading = screen.getByRole("heading", { level: 1 });
+  expect(heading).toHaveTextContent("Algorithms");
+});
+
+it("returns home from the not-found page", async () => {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter initialEntries={["/does-not-exist"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const goHomeLink = screen.getByRole("link", { name: "Go Home" });
+
+  await user.click(goHomeLink);
+  const heading = screen.getByRole("heading", { level: 1 });
+  expect(heading).toHaveTextContent("Go deeper");
+});
+
+it("opens the algorithms directory from the not-found page", async () => {
+  const user = userEvent.setup();
+  render(
+    <MemoryRouter initialEntries={["/does-not-exist"]}>
+      <App />
+    </MemoryRouter>,
+  );
+  const link = screen.getByRole("link", { name: "Explore Topics" });
+
+  await user.click(link);
 
   const heading = screen.getByRole("heading", { level: 1 });
   expect(heading).toHaveTextContent("Algorithms");

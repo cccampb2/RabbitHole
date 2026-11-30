@@ -21,6 +21,12 @@ so it fits the current architecture and development priorities.
 
 If you are unsure where to start, ask for help identifying a small, useful task.
 
+Automatic breadcrumb generation is reserved as a future contributor feature.
+See the [planned feature](docs/architecture.md#planned-contributor-feature-automatic-breadcrumbs)
+and coordinate ownership before starting. Repeated practice exercises should stay
+separate from the application; contributions here should address real project
+needs.
+
 ## Set up your working copy
 
 Contributors without repository write access should
@@ -54,6 +60,45 @@ prefixes include `feat/`, `fix/`, and `test/`.
 - Update affected documentation so it describes the actual project behavior.
 - Include dependency-file changes when intentionally adding or updating packages.
 
+## Add topic pages and directory entries
+
+- Reuse the [shared topic components](docs/architecture.md#topic-page-composition)
+  for page width, breadcrumbs, headings, article sections, and sidebar navigation.
+  Main directories share a design; individual lessons can choose their own
+  relevant sections.
+- Directory data currently lives in `src/pages/Algorithms.tsx` and follows the
+  shared `DirectoryItem` type. Topic entries show "Lessons and examples".
+  Algorithm entries require difficulty, a time-complexity summary, and a
+  `hasLiveTrace` boolean. See the
+  [directory contract](docs/architecture.md#directory-data-and-filtering).
+- Set `hasLiveTrace` to `true` only when the destination actually provides a
+  working trace. Adding metadata does not implement the lesson or register a
+  route.
+- Match sidebar IDs to actual section IDs. Supply breadcrumb destinations
+  explicitly until automatic generation is implemented.
+- When adding a page, register its route and verify direct navigation and the
+  links leading to it. Most current directory and dropdown destinations still
+  use the not-found route.
+
+## Write educational content
+
+Write for students taking their first computer science courses. Start with a
+concrete example, explain unfamiliar terms, and state what the learner should
+already know. Keep complexity claims accurate and include the assumptions behind
+them, such as binary search requiring a sorted array.
+
+Give each section a distinct purpose. Avoid repeating an overview paragraph under
+a different heading or requiring every lesson to have identical sections. Keep
+the shared visual styling while choosing useful headings, examples, comparisons,
+and exercises for the subject.
+
+Use difficulty labels for individual lessons rather than broad topics. Base a
+label on prerequisites and explain them: "arrays and loops" is more useful than
+"Beginner" alone. Beginner lessons should assume basic variables, loops,
+functions, and arrays; harder lessons should identify which earlier ideas they
+build on. Difficulty remains an editorial judgment, not an automatically measured
+score.
+
 ## Validate locally
 
 Before opening a pull request, run the combined quality checks:
@@ -75,6 +120,12 @@ keyboard behavior such as Tab and Escape. The component tests cover interactions
 responsive styling and animation still need browser verification. See
 [Testing](docs/testing.md#styling-and-browser-behavior) for the current limits and
 planned browser coverage.
+
+For directory changes, check search and difficulty together, clearing and
+resetting controls, result counts, and empty results. For page changes, check
+sidebar anchors, the header offset, and both 404 recovery links. The
+[manual browser checklist](docs/testing.md#manual-browser-checklist) covers these
+behaviors and the layout checks that jsdom does not perform.
 
 ## Open a pull request
 
