@@ -9,29 +9,43 @@ about their time and space complexity. The project also aims to give students
 practical experience contributing features, tests, documentation, and improvements
 to a real application.
 
+Explanations should be approachable for students taking their first computer
+science courses: introduce ideas through concrete examples and explain technical
+terms when they become useful.
+
 ## Project status
 
 RabbitNotation is in early development. The repository currently includes:
 
 - A React and TypeScript application with a shared layout, wordmark, and PNG favicon.
-- React Router routes for the home page, an Algorithms placeholder, and a
-  not-found page.
+- React Router routes for the home page, the Algorithms directory, and a
+  not-found page with links back to working pages.
 - A floating desktop navbar with category dropdowns and a mobile navigation panel.
 - A responsive homepage with a hero illustration, category cards, learning steps,
   and a contribution panel.
 - A shared footer with category navigation and a GitHub link.
+- An Algorithms directory with six topic entries and five algorithm entries,
+  text search, difficulty filtering, result counts, and an empty-results message.
+- Shared topic-page components for breadcrumbs, headings, article sections, and
+  a sticky desktop sidebar.
+- A centered 404 page with a decorative SVG illustration and recovery links.
 - Smooth anchor scrolling and animations that respect reduced-motion preferences.
 - Shared dark-theme colors and typography using Tailwind CSS v4.
 - ESLint, TypeScript checking, and Prettier formatting commands.
-- Thirteen tests covering page rendering and desktop and mobile navigation
-  interactions.
+- Twenty-three tests across five files covering routing, 404 recovery, desktop
+  and mobile navigation, homepage links, directory filtering, and card metadata.
 - A combined local quality-check command and development setup guide.
 - GitHub Actions CI for pull requests and pushes to `main`.
 
-The dropdowns list planned category destinations. Most destination pages have not
-been implemented and currently show the not-found page. Category content,
-algorithm visualizers, execution traces, playback controls, and automated browser
-tests remain planned work.
+The directory lists topics and algorithm lessons whose destination pages have not
+been implemented yet. Those links, along with most navbar destinations, currently
+show the not-found page. All algorithm entries have `hasLiveTrace: false`;
+directory metadata does not mean an algorithm implementation or trace exists.
+
+The Concepts, Data Structures, and Patterns directories, individual lessons,
+algorithm implementations, execution traces, playback controls, and automated
+browser tests remain planned work. The additional main directories will reuse the
+shared design, while individual lessons can use sections suited to their subject.
 
 ## Tech stack
 

@@ -7,12 +7,15 @@ For installation and the full command reference, see
 
 ## Current coverage
 
-The suite currently contains 13 tests across two files:
+The suite currently contains 23 tests across five files:
 
-| File                                                                                        | Tests | Coverage                                                                             |
-| ------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------ |
-| [`src/App.test.tsx`](../src/App.test.tsx)                                                   | 3     | Home heading and brand class, Algorithms placeholder route, and the not-found route. |
-| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx) | 10    | Desktop category dropdowns and mobile navigation interactions.                       |
+| File                                                                                              | Tests | Coverage                                                                                                                                                |
+| ------------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/App.test.tsx`](../src/App.test.tsx)                                                         | 5     | Home heading and brand class, the Algorithms route, unknown routes, and both 404 recovery links.                                                        |
+| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)       | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                          |
+| [`src/pages/Algorithms.test.tsx`](../src/pages/Algorithms.test.tsx)                               | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results. |
+| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                   | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                               |
+| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx) | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                    |
 
 The six desktop header tests cover opening, toggling closed, outside clicks,
 Escape with focus restoration, switching between categories, and selecting a
@@ -22,7 +25,18 @@ The four mobile tests cover opening the panel, Escape with focus restoration,
 outside clicks, and closing the panel after selecting a page. They check panel
 content and the toggle's expanded state.
 
-Algorithm, trace, playback, and browser tests will be added with those features.
+The App recovery tests start at an unknown route, click "Go Home" or "Explore
+Topics", and verify the destination page's main heading. These exercise the
+application's routes rather than checking only an `href` attribute.
+
+The directory tests cover both search and difficulty together, including a topic
+that matches the search but must disappear under a lesson difficulty. They also
+check the empty message and singular/plural count as controls change. The card
+test uses isolated sample data with `hasLiveTrace` changing from false to true;
+all real directory entries still have it set to false.
+
+Algorithm implementation, trace, playback, and browser tests will be added with
+those features.
 Playwright and browser test commands are not configured yet. Link assertions do
 not establish that every linked page exists; most dropdown destinations currently
 use the not-found route.
@@ -53,6 +67,14 @@ src/
     layout/
       SiteHeader.tsx
       SiteHeader.test.tsx
+    topics/
+      DirectoryCard.tsx
+      DirectoryCard.test.tsx
+  pages/
+    Algorithms.tsx
+    Algorithms.test.tsx
+    HomePage.tsx
+    HomePage.test.tsx
   test/
     setup.ts
 ```
@@ -97,8 +119,15 @@ To run only the header test file:
 npm run test -- src/components/layout/SiteHeader.test.tsx
 ```
 
-The `--` forwards the following argument to Vitest. The file path restricts this
-run to the header tests; it does not run the full quality-check sequence.
+The `--` tells npm to forward the following argument to Vitest. The filename
+restricts this run to the header tests; `--` by itself does not select tests, and
+this command does not run the full quality-check sequence.
+
+Use the same pattern for a different test file:
+
+```bash
+npm run test -- src/pages/Algorithms.test.tsx
+```
 
 ## Understand a component test
 
@@ -139,18 +168,45 @@ Here, `name` means the accessible name. A text button can get its name from visi
 text such as `Algorithms`; the icon-only mobile toggle gets its name from
 `aria-label`. Its label changes to `Close navigation` while the panel is open.
 
-| Query                          | Behavior                                                                                               |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `getByRole` or `getByText`     | Returns a match immediately; throws if none or several match.                                          |
-| `queryByRole` or `queryByText` | Returns `null` if nothing matches; useful for absence assertions. Throws if several match.             |
-| `findByRole` or `findByText`   | Returns a Promise and waits for a match; use `await` when testing content that appears asynchronously. |
+This query option is not an HTML `name` attribute. For example:
 
-`getByText` searches displayed text. `getByRole` can additionally identify the
+```tsx
+<label>
+  <span className="sr-only">Search topics</span>
+  <input type="search" />
+</label>
+```
+
+The input is associated with its enclosing label. The label's text gives the
+input its accessible name even though `sr-only` hides that text visually.
+`screen.getByRole("searchbox", { name: "Search topics" })` returns the input,
+not the label or span. Likewise, the single-choice difficulty select is found
+with the `combobox` role and its label, "Filter algorithms by difficulty".
+
+| Query                            | Behavior                                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `getByRole` or `getByText`       | Returns a match immediately; throws if none or several match.                                          |
+| `getAllByRole` or `getAllByText` | Returns an array of matches; throws if none match.                                                     |
+| `queryByRole` or `queryByText`   | Returns `null` if nothing matches; useful for absence assertions. Throws if several match.             |
+| `findByRole` or `findByText`     | Returns a Promise and waits for a match; use `await` when testing content that appears asynchronously. |
+
+`getByText` matches DOM text. `getByRole` can additionally identify the
 expected kind of control, such as a link or button. Exact string matches are
 case-sensitive: `GitHub` and `Github` are different.
 
-Before the mobile panel opens, test the contribution link's absence with a
-`queryBy` query:
+An exact `name` string must match the entire accessible name. A whole-card link
+includes its heading and other text, so `name: "Algorithms"` will not match a
+card whose name also contains its eyebrow and description. A regex such as
+`name: /Algorithms/` matches that word within the longer name. Regex matches are
+also case-sensitive unless the `i` flag is supplied.
+
+`getAllByRole` is appropriate for the two homepage links named "Contribute on
+GitHub". The existing test checks that both exist, then checks each destination.
+In the Algorithms page tests, level-three card headings distinguish filtered
+cards from the separate recommended-lesson links with the same titles.
+
+In a header-only test, before the mobile panel opens, test the contribution link's
+absence with a `queryBy` query:
 
 ```ts
 expect(
@@ -159,6 +215,7 @@ expect(
 ```
 
 Using `getByRole` here would throw before the absence assertion could run.
+Adding `.not` to the matcher cannot prevent an earlier `getByRole` failure.
 
 ## Test interactions and routing
 
@@ -186,10 +243,28 @@ Escape alone would not establish that focus returns from a child control.
 `toHaveFocus()` checks the focused element. These are assertions about component
 behavior and DOM state, not animation or layout.
 
-`MemoryRouter` keeps route history in memory so tests can select an initial URL
-without navigating the real browser. `App` tests render the application's routes;
-header-only tests render its controls and links. Both need router context, even
-though only the `App` tests render destination pages.
+The [Algorithms tests](../src/pages/Algorithms.test.tsx) use the same setup for
+search and difficulty interactions:
+
+```ts
+await user.type(search, " LINEAR ");
+await user.clear(search);
+await user.selectOptions(filter, "Beginner");
+```
+
+These enter text, clear the field, and select an option by its `value`.
+`selectOptions(filter, "all")` resets the difficulty. The option's `value`, not
+its HTML `id`, is what the change handler reads. Directory assertions check
+visible card headings, the empty-results message, and text such as "1 result"
+and "0 results" after those interactions.
+
+`MemoryRouter` supplies router context and keeps route history in memory rather
+than changing the browser's address bar. `initialEntries` selects the starting
+route. `App` tests render the application's `Routes`, so clicking a recovery link
+can render the destination page. Header, homepage, card, and directory tests
+render their subjects without the application's route table. They still need
+router context because the components use `Link`, but checking an `href` in those
+tests does not prove the destination page exists.
 
 For mobile category selection, use `within` to restrict searches to the mobile
 panel. The existing test checks that the `mobile-navigation` element exists, then
@@ -197,6 +272,33 @@ uses `within(panel)` to find its Algorithms button and Sorting link. Desktop and
 mobile controls share accessible names; jsdom does not apply the responsive
 stylesheet that hides one version in a real browser. Scoping prevents ambiguous
 matches.
+
+## Test changed props
+
+The [DirectoryCard test](../src/components/topics/DirectoryCard.test.tsx) uses a
+typed `DirectoryItem` fixture: sample input to the component, separate from the
+real directory entries. It starts with `hasLiveTrace: false`, checks the
+difficulty and complexity, and verifies that "Live trace" is absent.
+
+`render` returns a `rerender` helper. The test uses it to update the existing
+component's props while keeping the same router wrapper:
+
+```tsx
+rerender(
+  <MemoryRouter>
+    <DirectoryCard {...algorithm} hasLiveTrace={true} />
+  </MemoryRouter>,
+);
+```
+
+Here `algorithm` is the fixture defined in that test. The explicit prop comes
+after the spread, so it overrides the fixture's false value. The next assertion
+checks that the badge appears. This verifies the response to changed props; it
+does not implement a trace or change the application's catalog.
+
+These synchronous output and prop checks do not need `userEvent` or an `async`
+callback. Await simulated user interactions and asynchronous rendered updates
+when they are part of the behavior being tested.
 
 ## Test functions directly
 
@@ -252,6 +354,35 @@ or visual appearance are correct in a real browser. In particular, the mobile
 interaction tests exercise state and event handling; they do not verify the
 768px breakpoint, icon crossfade, reduced-motion behavior, or panel dimensions.
 Inspect those in a real browser until automated browser coverage is introduced.
+
+The homepage anchor test checks its `href` and that an element with the target ID
+exists. It does not verify smooth scrolling, scroll offsets, or whether the
+floating header covers the target. The directory tests verify state changes and
+rendered results; they do not verify responsive columns, native select popup
+appearance, or the sticky sidebar. The 404 tests verify routing and recovery,
+not the appearance of its SVG illustration.
+
+## Manual browser checklist
+
+Run the app and inspect desktop and mobile widths before submitting UI changes:
+
+| Area               | Check                                                                                                                                                                                  |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header             | Desktop dropdowns and mobile navigation switch at 768px; outside clicks close menus; Escape closes menus and returns keyboard focus to the trigger.                                    |
+| Homepage           | Start Exploring reaches the category section with the heading visible below the header; category and contribution links have the intended destinations.                                |
+| Directory          | Search titles and descriptions with mixed case and surrounding spaces; clear the search; change and reset difficulty; combine both controls and check result counts and empty results. |
+| Directory controls | Tab shows a purple outer border on the search and difficulty controls; the select's padded area opens it; controls wrap without horizontal overflow.                                   |
+| Article            | Sidebar anchors reach existing sections; the sidebar is hidden below 801px and stays within the article layout when sticky on desktop; lesson panels stack below 651px.                |
+| Card grid          | Directory cards use one column below 561px, two from 561px, and three from 901px; text and metadata remain readable.                                                                   |
+| 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                            |
+| Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                           |
+
+Most topic and algorithm destination pages are intentionally not implemented yet
+and will show the 404 page. Use the
+[registered routes](architecture.md#routing-and-static-hosting) to distinguish
+those expected results from a broken link to an existing page. As lesson content
+and additional difficulty levels are added, expand behavior tests for those
+cases.
 
 ## Investigate failures
 

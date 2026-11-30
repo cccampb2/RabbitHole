@@ -1,9 +1,10 @@
 # Architecture
 
 RabbitNotation is a frontend application built with React, TypeScript, and Vite.
-The current foundation includes routing, a responsive homepage, shared layout
-components, navigation, and a footer. Most category pages, lessons, algorithms,
-execution traces, playback, and visualizers remain planned work.
+The current foundation includes routing, a responsive homepage, a searchable
+Algorithms directory, shared topic-page components, navigation, a footer, and a
+404 recovery page. The other main directories, individual lessons, algorithm
+implementations, execution traces, playback, and visualizers remain planned work.
 
 This document separates the current implementation from the intended direction.
 Update it as those boundaries become real code.
@@ -30,23 +31,24 @@ The application is currently frontend-only. Vite produces static assets in
 
 ## Current components and pages
 
-| File                                                                                        | Responsibility                                                                                              |
-| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                 | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                |
-| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)               | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.   |
-| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)               | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.             |
-| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                           | Renders the shared RabbitNotation wordmark.                                                                 |
-| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)           | Renders the shared section heading, eyebrow, and description from props.                                    |
-| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                       | Composes the responsive headline, description, action links, note, and illustration.                        |
-| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)       | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.         |
-| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)           | Owns the category card data, section heading, and responsive grid.                                          |
-| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)               | Renders a category link using its text, icon, destination, and accent-color props.                          |
-| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)               | Owns the learning-step data and responsive grid within a full-width section background.                     |
-| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)               | Renders one numbered learning step using its icon, title, and description props.                            |
-| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx) | Composes the contribution artwork, heading, description, and GitHub link.                                   |
-| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                           | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing. |
-| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                       | Exports `AlgorithmsPage`, currently a heading and introductory paragraph.                                   |
-| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                   | Displays a not-found message and a link home.                                                               |
+| File                                                                                                    | Responsibility                                                                                              |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                             | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                |
+| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                           | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.   |
+| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                           | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.             |
+| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                       | Renders the shared RabbitNotation wordmark.                                                                 |
+| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                       | Renders the shared section heading, eyebrow, and description from props.                                    |
+| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                   | Composes the responsive headline, description, action links, note, and illustration.                        |
+| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                   | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.         |
+| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                       | Owns the category card data, section heading, and responsive grid.                                          |
+| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                           | Renders a category link using its text, icon, destination, and accent-color props.                          |
+| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                           | Owns the learning-step data and responsive grid within a full-width section background.                     |
+| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                           | Renders one numbered learning step using its icon, title, and description props.                            |
+| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)             | Composes the contribution artwork, heading, description, and GitHub link.                                   |
+| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                       | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing. |
+| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                   | Owns the directory entries, page metadata, sidebar entries, introduction, and recommended lessons.          |
+| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                               | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.       |
+| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx) | Draws the decorative branching paths and missing destination using SVG.                                     |
 
 `App` supplies the shared header, main region, and footer. Page components own
 their top spacing and use `Container` where content needs the shared width and
@@ -54,29 +56,129 @@ gutters. The home page groups the hero and category section in one container.
 `LearningLoop` and `ContributionSection` sit outside that container and each
 provide their own inner container. This lets the learning loop's background and
 borders span the viewport while its content stays aligned with the other
-sections. The Algorithms and not-found pages each provide their own container,
-and `SiteFooter` owns its container outside the main region. The hero handles its
+sections. The Algorithms page uses `TopicLayout` for its container and top
+spacing. The not-found page supplies its own centered composition and container.
+`SiteFooter` owns its container outside the main region. The hero handles its
 internal layout without adding another page offset.
 
 The homepage layouts and footer switch to their desktop arrangements at 801px.
 The header separately uses Tailwind's default `md` breakpoint at 768px.
+
+## Topic-page composition
+
+The Algorithms page demonstrates the shared directory design intended for the
+future Concepts, Data Structures, and Patterns main pages:
+
+```text
+TopicLayout
+  Breadcrumbs
+  TopicHeader
+  TopicDirectory
+  TopicBody
+    article
+      TopicSection
+      TopicSection with custom children
+    OnThisPage
+```
+
+| Component or type                                                 | Responsibility and inputs                                                                                                                                         |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`TopicLayout`](../src/components/topics/TopicLayout.tsx)         | Wraps `children` in the shared container and supplies topic-page top and bottom spacing.                                                                          |
+| [`Breadcrumbs`](../src/components/topics/Breadcrumbs.tsx)         | Accepts an `items` array of labels and optional `to` destinations. Linked parents use React Router; the current page is plain text with `aria-current="page"`.    |
+| [`TopicHeader`](../src/components/topics/TopicHeader.tsx)         | Renders one `h1` from `title`, a `description`, an optional `eyebrow` with a purple dot, and optional `metadata` items with labels, icons, and a highlight flag.  |
+| [`TopicDirectory`](../src/components/topics/TopicDirectory.tsx)   | Accepts `heading`, `description`, `items`, and an optional section `eyebrow`; owns search, difficulty selection, result counts, empty results, and the card grid. |
+| [`DirectoryCard`](../src/components/topics/DirectoryCard.tsx)     | Renders a whole-card link from a `DirectoryItem`, including the metadata appropriate to its kind.                                                                 |
+| [`directoryTypes.ts`](../src/components/topics/directoryTypes.ts) | Defines `Difficulty` and the shared `DirectoryItem` union used by the page, directory, and cards.                                                                 |
+| [`TopicBody`](../src/components/topics/TopicBody.tsx)             | Places its `children` inside an article and renders a `sidebar` prop alongside it on desktop.                                                                     |
+| [`TopicSection`](../src/components/topics/TopicSection.tsx)       | Renders a section with `id` and `title`, optional `eyebrow` and `description`, and optional `children` for lists, tables, diagrams, or other content.             |
+| [`OnThisPage`](../src/components/topics/OnThisPage.tsx)           | Renders section anchors from an array of IDs and labels, plus the community note; hides on mobile and sticks within the article layout on desktop.                |
+
+Main directory pages should reuse the visual structure while supplying their own
+entries and explanations. Subpages can choose sections that fit the subject;
+they do not all need a directory, an identical learning path, or a trace. Each
+section should add information rather than repeat the introduction. Write for
+students taking their first computer science courses and explain new terms with
+concrete examples.
+
+The page eyebrow identifies the top-level category. A Sorting page and a Bubble
+Sort lesson would both pass `eyebrow="Algorithms"` to `TopicHeader`. Section
+eyebrows such as "Overview" are separate text-only labels. The current Algorithms
+page omits its page eyebrow and supplies "All levels" and "Self-paced" metadata.
+
+Sidebar entries must match existing section IDs. The Algorithms page uses
+`topics`, `overview`, and `start-here`; ordinary `#id` anchors target those
+sections. `TopicDirectory` currently owns the fixed ID `topics`, so use one
+directory per page. Breadcrumb arrays are still supplied explicitly; automatic
+generation is [planned contributor work](#planned-contributor-feature-automatic-breadcrumbs).
+
+### Directory data and filtering
+
+`algorithmDirectoryItems` in `src/pages/Algorithms.tsx` currently contains six
+topics and five algorithms. The shared `DirectoryItem` type combines common
+`title`, `description`, and `to` fields with one of two kinds:
+
+- `kind: "topic"` displays "Lessons and examples". It does not have difficulty,
+  complexity, or trace-availability fields.
+- `kind: "algorithm"` requires `difficulty`, `complexity`, and `hasLiveTrace`.
+  The difficulty is Beginner, Intermediate, or Advanced. `complexity` is the
+  displayed time-complexity summary, including its average or worst-case
+  qualification. `hasLiveTrace` controls the optional "Live trace" badge.
+
+All five current algorithm entries are marked Beginner and have
+`hasLiveTrace: false`. A card is a directory entry, not an algorithm
+implementation, and a true flag must correspond to a working trace. The isolated
+card test uses sample data with the flag changed to true to verify the badge; it
+does not enable traces in the application. Extend the entry model when future
+lesson kinds need different metadata rather than requiring algorithm complexity
+on every concept or topic.
+
+`TopicDirectory` keeps only `query` and `difficulty` in state. It calculates
+`filteredItems` during rendering; no effect or second state array is needed.
+Search trims surrounding whitespace and matches titles or descriptions without
+case sensitivity. "All levels" includes both kinds. A specific difficulty keeps
+only algorithm entries with that exact difficulty. Both the text and difficulty
+conditions must match.
+
+The visible count uses a polite live region and singular/plural result text.
+When the filtered array is empty, the grid shows a message suggesting another
+search or difficulty. Each input is associated with a visually hidden label.
+Its bordered wrapper uses `focus-within` to show the brand-colored focus state;
+the select fills its wrapper so its padded area also opens the control.
+
+### Responsive topic layout
+
+- Topic headers and article layouts use their desktop arrangements from 801px.
+- `TopicBody` gives the article a flexible column, the sidebar 220px, and the
+  space between them 80px. Article sections are separated by 72px.
+- `OnThisPage` is hidden below 801px. On desktop it has content-sized height and
+  `position: sticky; top: 100px`, so it stays within the body layout rather than
+  remaining fixed over the footer. Visible sticky movement requires enough
+  article height and page scrolling.
+- The directory has one column below 561px, two from 561px, and three from 901px.
+- The recommended lesson panels use one column below 651px and three from 651px.
 
 ## Routing and static hosting
 
 React Router runs in declarative mode. `BrowserRouter` supplies browser history,
 and `Routes` and `Route` in `App` choose the page component.
 
-| Path                       | Current result               |
-| -------------------------- | ---------------------------- |
-| `/`                        | Home page.                   |
-| `/algorithms`              | Algorithms placeholder page. |
-| Any other application path | Not-found page.              |
+| Path                       | Current result                   |
+| -------------------------- | -------------------------------- |
+| `/`                        | Home page.                       |
+| `/algorithms`              | Searchable Algorithms directory. |
+| Any other application path | Not-found page.                  |
 
 The Algorithms navbar control opens a dropdown; it does not navigate directly to
 `/algorithms`. The dropdowns contain destinations such as `/algorithms/sorting`,
 but those pages are not registered yet and currently use the not-found route.
 The shared route prefixes and page routes in `SiteHeader` define the link URLs;
 adding a navigation entry alone does not create its page.
+
+The other main directory routes, including `/concepts`, `/data-structures`, and
+`/patterns`, are not registered yet. Neither are the topic and individual
+algorithm URLs listed in the directory. Unknown routes render the shared header
+and footer around `NotFoundPage`. Its "Go Home" link targets `/`, and "Explore
+Topics" targets `/algorithms`.
 
 `BrowserRouter` uses ordinary paths rather than hash URLs. A production static
 host must serve `index.html` for application paths when someone opens or refreshes
@@ -120,11 +222,12 @@ colors and Arial font stack in an `@theme` block. Components use utilities such 
 
 The `@layer base` block provides document-wide defaults, text-selection colors,
 and a visible keyboard-focus outline. It enables smooth anchor scrolling only
-when the user has not requested reduced motion. `ExploreSection` uses
-`scroll-mt-28` to leave space above the section when the hero's `#explore` link
-scrolls to it. Keeping defaults in the base layer allows utility classes to
-override them. Use regular CSS when a custom animation or other specific
-behavior needs it.
+when the user has not requested reduced motion. The homepage `ExploreSection`
+uses `scroll-mt-10` for its `#explore` target; topic sections and the directory
+use `scroll-mt-28` to leave space above their anchor targets. These values control
+scroll positioning rather than adding ordinary layout margins. Keeping defaults
+in the base layer allows utility classes to override them. Use regular CSS when
+a custom animation or other specific behavior needs it.
 
 The current wordmark emphasizes `bit` using the brand color `#9B7BFF`; `Rab` and
 `Notation` inherit the primary text color `#F2F3F5`. Shared shadow and animation
@@ -133,6 +236,12 @@ retain specific surface colors, borders, and dimensions. The hero ring pulse and
 link hover movement respect reduced-motion preferences. Decorative illustrations
 are hidden from screen readers. Extend the existing layout and UI components when
 new pages need shared behavior.
+
+The 404 page uses its own centered composition and a static SVG branching-path
+illustration. The homepage rings use CSS borders and positioning. Both
+illustrations are decorative and hidden from screen readers; the 404 SVG is also
+non-focusable. Reusing colors and typography does not require reusing the same
+artwork on each page.
 
 ## Tooling and quality checks
 
@@ -203,6 +312,37 @@ algorithm's own auxiliary space.
 These are proposals, not implemented contracts. Agree on the step format,
 operation granularity, input and trace limits, and validation before implementing
 the system. Bubble Sort will be the first complete algorithm lesson.
+
+## Planned contributor feature: automatic breadcrumbs
+
+Keep explicit breadcrumb items for now. Reserve automatic breadcrumb generation
+as a future open-source contribution: derive parent links from the current URL
+and resolve readable labels from shared route or topic data, so each page can
+render `<Breadcrumbs />` without supplying its own array.
+
+The feature should preserve the accessible breadcrumb navigation, hide decorative
+separators from screen readers, and mark the current page with `aria-current`.
+Include tests for the home page, nested paths, readable labels, and unknown paths.
+This is planned work, not implemented behavior.
+
+## Planned feature: inline definitions
+
+Add a reusable `TermDefinition` component backed by a shared glossary. Marked
+words should offer plain-language definitions, optional context, and concrete
+examples without requiring readers to leave the lesson. A dotted underline can
+identify available explanations.
+
+Support pointer hover, keyboard focus, and touch. Short, non-interactive
+definitions can use a tooltip; richer content with links needs an appropriate
+popover interaction. Let readers move onto the explanation without losing it,
+provide dismissal with Escape, and keep the panel readable within the viewport.
+See the [W3C hover-and-focus guidance](https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html).
+
+Allow `ReactNode` in description props where inline glossary components are
+needed; ordinary strings should remain valid. Add interaction tests for opening,
+dismissal, accessible relationships, and reuse of glossary entries, plus browser
+checks for positioning and touch behavior. This feature is recorded for later
+and is not implemented yet.
 
 ## Decisions to revisit
 

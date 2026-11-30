@@ -22,7 +22,7 @@ const categoryCards = [
     color: "var(--color-accent-secondary)",
   },
   {
-    title: "Problem-solving patterns",
+    title: "Problem-solving Patterns",
     description:
       "Recognize the reusable patterns hiding inside your hardest problems.",
     eyebrow: "03 // Solve better",
@@ -31,7 +31,7 @@ const categoryCards = [
     color: "#f4c06c",
   },
   {
-    title: "Core concepts",
+    title: "Core Concepts",
     description:
       "Build a durable mental model for complexity, recursion, and performance.",
     eyebrow: "04 // Go deeper",
