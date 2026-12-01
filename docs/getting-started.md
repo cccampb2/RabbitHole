@@ -51,8 +51,12 @@ Use a second terminal for tests and other commands while the server runs.
 
 - `/` shows the homepage, including the category cards and contribution links.
   "Start Exploring" links to its Explore section.
-- `/algorithms` shows a directory of six broad topics and five individual
-  algorithms, followed by an introduction and recommended first lessons.
+- `/algorithms` shows published catalog pages under `/algorithms/`, followed by
+  an introduction and any available recommended lessons. The current Bubble Sort
+  scaffold is unpublished, so the directory shows zero results and the
+  recommendations section and its sidebar link are hidden.
+- `/algorithms/sorting/bubble-sort` currently shows the 404 page because the
+  scaffold is marked `published: false`.
 - An unknown path such as `/does-not-exist` shows the 404 page. "Go Home" returns
   to `/`; "Explore Topics" opens `/algorithms`.
 
@@ -62,11 +66,20 @@ difficulty shows only matching algorithm entries, since broad topics do not have
 a difficulty. Search and difficulty apply together, and the result count and
 empty-results message update as the controls change.
 
-The directory entries and most navbar links point to planned pages that still
-show the 404 page. There are no working traces yet, and the algorithm entries all
-have `hasLiveTrace: false`. See
+The catalog discovers matching `page.tsx` and `metadata.ts` files under
+`src/pages/`. A page's folder supplies its URL; `published: true` enables its
+generated route and directory listing. Most navbar links still point to planned
+pages and show the 404 page. There are no working traces yet; the Bubble Sort
+metadata has `hasLiveTrace: false`. See
 [Architecture](architecture.md#routing-and-static-hosting) for the registered
 routes and static-hosting requirements.
+
+To preview the existing Bubble Sort scaffold locally, temporarily change its
+`published` field to `true` in
+[`metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts), save, and
+open the generated URL or its Algorithms directory card. Its recommendation also
+appears. Return the field to `false` while the lesson remains unfinished. See
+[Contributing](../CONTRIBUTING.md#add-and-publish-a-page) for adding another page.
 
 ## Check your changes
 
@@ -107,14 +120,24 @@ understanding failures.
 For a focused run of the directory tests:
 
 ```bash
-npm run test -- src/pages/Algorithms.test.tsx
+npm run test -- src/components/topics/TopicDirectory.test.tsx
 ```
 
 `--` tells npm to forward the following argument to Vitest. The filename selects
 the test file; `--` itself does not restrict which tests run. The current suite
-has 23 tests across five files. Passing those checks does not verify responsive
+has 26 tests across six files. Passing those checks does not verify responsive
 layout or scrolling; also use the
 [manual browser checklist](testing.md#manual-browser-checklist) for UI changes.
+
+To run the catalog builder's three function tests:
+
+```bash
+npm run test -- src/catalog/buildPageCatalog.test.ts
+```
+
+These verify the derived URL, metadata and component association, and errors for
+missing metadata or page components. They use controlled input rather than the
+real page files.
 
 To inspect the production version locally, run `npm run build`, followed by
 `npm run preview`. Open the URL printed by the preview server.

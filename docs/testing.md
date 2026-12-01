@@ -7,15 +7,16 @@ For installation and the full command reference, see
 
 ## Current coverage
 
-The suite currently contains 23 tests across five files:
+The suite currently contains 26 tests across six files:
 
-| File                                                                                              | Tests | Coverage                                                                                                                                                |
-| ------------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`src/App.test.tsx`](../src/App.test.tsx)                                                         | 5     | Home heading and brand class, the Algorithms route, unknown routes, and both 404 recovery links.                                                        |
-| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)       | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                          |
-| [`src/pages/Algorithms.test.tsx`](../src/pages/Algorithms.test.tsx)                               | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results. |
-| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                   | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                               |
-| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx) | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                    |
+| File                                                                                                | Tests | Coverage                                                                                                                                                |
+| --------------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/App.test.tsx`](../src/App.test.tsx)                                                           | 5     | Home heading and brand class, the Algorithms route, unknown routes, and both 404 recovery links.                                                        |
+| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)         | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                          |
+| [`src/components/topics/TopicDirectory.test.tsx`](../src/components/topics/TopicDirectory.test.tsx) | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results. |
+| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                     | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                               |
+| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx)   | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                    |
+| [`src/catalog/buildPageCatalog.test.ts`](../src/catalog/buildPageCatalog.test.ts)                   | 3     | Metadata and component association, the derived URL, and errors for a page without metadata or metadata without a page.                                 |
 
 The six desktop header tests cover opening, toggling closed, outside clicks,
 Escape with focus restoration, switching between categories, and selecting a
@@ -29,11 +30,19 @@ The App recovery tests start at an unknown route, click "Go Home" or "Explore
 Topics", and verify the destination page's main heading. These exercise the
 application's routes rather than checking only an `href` attribute.
 
-The directory tests cover both search and difficulty together, including a topic
-that matches the search but must disappear under a lesson difficulty. They also
-check the empty message and singular/plural count as controls change. The card
-test uses isolated sample data with `hasLiveTrace` changing from false to true;
-all real directory entries still have it set to false.
+The directory tests render `TopicDirectory` directly with the controlled data in
+[`src/test/fixtures/directoryItems.ts`](../src/test/fixtures/directoryItems.ts).
+They cover search and difficulty together, including a topic that matches the
+search but must disappear under a lesson difficulty. They also check the empty
+message and singular/plural count. These tests no longer render `AlgorithmsPage`
+or depend on which real pages are published. The card test separately uses sample
+data with `hasLiveTrace` changing from false to true; the real Bubble Sort
+scaffold has no trace.
+
+The catalog builder tests call the function directly with controlled file maps.
+They do not discover real files, render pages, or test Vite's glob mechanism.
+Publication-driven routes, recommendation visibility, and their sidebar link have
+been checked manually; the current builder tests do not automate those behaviors.
 
 Algorithm implementation, trace, playback, and browser tests will be added with
 those features.
@@ -63,6 +72,9 @@ Keep unit and component tests beside the code they test:
 src/
   App.tsx
   App.test.tsx
+  catalog/
+    buildPageCatalog.ts
+    buildPageCatalog.test.ts
   components/
     layout/
       SiteHeader.tsx
@@ -70,21 +82,26 @@ src/
     topics/
       DirectoryCard.tsx
       DirectoryCard.test.tsx
+      TopicDirectory.tsx
+      TopicDirectory.test.tsx
   pages/
     Algorithms.tsx
-    Algorithms.test.tsx
     HomePage.tsx
     HomePage.test.tsx
   test/
     setup.ts
+    fixtures/
+      directoryItems.ts
 ```
 
 Use `.test.ts` for tests containing ordinary TypeScript and `.test.tsx` when JSX
 is needed. For example, a future `bubbleSort.test.ts` should live beside its
 algorithm implementation.
 
-`src/test/setup.ts` contains shared initialization. Shared fixtures and tests
-spanning several features can be added under `src/test/` as needed. Future
+`src/test/setup.ts` contains shared initialization. `src/test/fixtures/` contains
+controlled sample inputs; the directory fixture includes a topic and two Beginner
+algorithms regardless of real publication status. Tests spanning several features
+can be added under `src/test/` as needed. Future
 Playwright workflows will live separately under `tests/e2e/`, with test discovery
 configured so each runner executes its own suite.
 
@@ -126,7 +143,7 @@ this command does not run the full quality-check sequence.
 Use the same pattern for a different test file:
 
 ```bash
-npm run test -- src/pages/Algorithms.test.tsx
+npm run test -- src/components/topics/TopicDirectory.test.tsx
 ```
 
 ## Understand a component test
@@ -202,8 +219,8 @@ also case-sensitive unless the `i` flag is supplied.
 
 `getAllByRole` is appropriate for the two homepage links named "Contribute on
 GitHub". The existing test checks that both exist, then checks each destination.
-In the Algorithms page tests, level-three card headings distinguish filtered
-cards from the separate recommended-lesson links with the same titles.
+The directory tests query level-three card headings to identify the filtered
+cards. Their isolated render contains no separate recommended-lesson links.
 
 In a header-only test, before the mobile panel opens, test the contribution link's
 absence with a `queryBy` query:
@@ -243,7 +260,7 @@ Escape alone would not establish that focus returns from a child control.
 `toHaveFocus()` checks the focused element. These are assertions about component
 behavior and DOM state, not animation or layout.
 
-The [Algorithms tests](../src/pages/Algorithms.test.tsx) use the same setup for
+The [TopicDirectory tests](../src/components/topics/TopicDirectory.test.tsx) use the same setup for
 search and difficulty interactions:
 
 ```ts
@@ -313,6 +330,49 @@ input-mutation policy and other invariants as well as the final result.
 object. Use `toEqual` to compare the contents of arrays or objects. Tests should
 express the function's agreed contract rather than duplicate its implementation.
 
+The existing [catalog builder tests](../src/catalog/buildPageCatalog.test.ts)
+demonstrate this without React rendering. Each supplies file-map objects like the
+ones produced by Vite:
+
+```ts
+const Page = () => null;
+
+const catalog = buildPageCatalog(
+  { "../pages/algorithms/sorting/metadata.ts": metadata },
+  { "../pages/algorithms/sorting/page.tsx": Page },
+);
+
+expect(catalog).toEqual([
+  { ...metadata, to: "/algorithms/sorting", Component: Page },
+]);
+```
+
+Here `metadata` is a `PageMetadata` fixture defined inside the test, and `Page`
+is a placeholder component returning no UI. The assertion verifies that the
+builder preserves the metadata, derives the URL, and selects the matching
+component. This stays independent of changes to the real page catalog.
+
+For expected errors, wrap the call in a function so Vitest can execute and catch
+it:
+
+```ts
+expect(() => {
+  buildPageCatalog(
+    {},
+    {
+      "../pages/algorithms/sorting/page.tsx": Page,
+    },
+  );
+}).toThrow("Missing page metadata: ../pages/algorithms/sorting/metadata.ts");
+```
+
+The reverse test supplies metadata with an empty page map and checks the
+`Missing page component` error. Run all three with:
+
+```bash
+npm run test -- src/catalog/buildPageCatalog.test.ts
+```
+
 The current default test environment is jsdom. That does not require every test
 to render a component. Pure logic tests can use a Node environment as the suite
 grows.
@@ -366,23 +426,26 @@ not the appearance of its SVG illustration.
 
 Run the app and inspect desktop and mobile widths before submitting UI changes:
 
-| Area               | Check                                                                                                                                                                                  |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header             | Desktop dropdowns and mobile navigation switch at 768px; outside clicks close menus; Escape closes menus and returns keyboard focus to the trigger.                                    |
-| Homepage           | Start Exploring reaches the category section with the heading visible below the header; category and contribution links have the intended destinations.                                |
-| Directory          | Search titles and descriptions with mixed case and surrounding spaces; clear the search; change and reset difficulty; combine both controls and check result counts and empty results. |
-| Directory controls | Tab shows a purple outer border on the search and difficulty controls; the select's padded area opens it; controls wrap without horizontal overflow.                                   |
-| Article            | Sidebar anchors reach existing sections; the sidebar is hidden below 801px and stays within the article layout when sticky on desktop; lesson panels stack below 651px.                |
-| Card grid          | Directory cards use one column below 561px, two from 561px, and three from 901px; text and metadata remain readable.                                                                   |
-| 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                            |
-| Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                           |
+| Area               | Check                                                                                                                                                                                                                    |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Header             | Desktop dropdowns and mobile navigation switch at 768px; outside clicks close menus; Escape closes menus and returns keyboard focus to the trigger.                                                                      |
+| Homepage           | Start Exploring reaches the category section with the heading visible below the header; category and contribution links have the intended destinations.                                                                  |
+| Directory          | Search titles and descriptions with mixed case and surrounding spaces; clear the search; change and reset difficulty; combine both controls and check result counts and empty results.                                   |
+| Directory controls | Tab shows a purple outer border on the search and difficulty controls; the select's padded area opens it; controls wrap without horizontal overflow.                                                                     |
+| Publication        | Temporarily publish a local scaffold: its generated URL and directory card should work. Mark it unpublished again: its card disappears and the URL shows 404. Restore draft status before committing unfinished content. |
+| Recommendations    | Only published recommendations appear, in curated order. With none available, the section and its "Where to start" sidebar link disappear together. A single panel's border should not enclose empty grid columns.       |
+| Article            | Sidebar anchors reach existing sections; the sidebar is hidden below 801px and stays within the article layout when sticky on desktop; lesson panels stack below 651px.                                                  |
+| Card grid          | Directory cards use one column below 561px, two from 561px, and three from 901px; text and metadata remain readable.                                                                                                     |
+| 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                                                              |
+| Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                                                             |
 
-Most topic and algorithm destination pages are intentionally not implemented yet
-and will show the 404 page. Use the
-[registered routes](architecture.md#routing-and-static-hosting) to distinguish
-those expected results from a broken link to an existing page. As lesson content
-and additional difficulty levels are added, expand behavior tests for those
-cases.
+The current catalog contains only an unpublished Bubble Sort scaffold, so the
+Algorithms directory starts empty. Its filtering tests still run against fixtures.
+Navbar destinations for planned pages and draft catalog URLs show the 404 page;
+published directory cards should lead to their generated routes. Use the
+[routing guide](architecture.md#routing-and-static-hosting) to distinguish expected
+404s from broken published links. As lesson content and additional difficulty
+levels are added, expand behavior tests for those cases.
 
 ## Investigate failures
 

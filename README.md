@@ -18,29 +18,36 @@ terms when they become useful.
 RabbitNotation is in early development. The repository currently includes:
 
 - A React and TypeScript application with a shared layout, wordmark, and PNG favicon.
-- React Router routes for the home page, the Algorithms directory, and a
-  not-found page with links back to working pages.
+- React Router routes for the home page, the Algorithms directory, published
+  catalog pages, and a not-found page with links back to working pages.
 - A floating desktop navbar with category dropdowns and a mobile navigation panel.
 - A responsive homepage with a hero illustration, category cards, learning steps,
   and a contribution panel.
 - A shared footer with category navigation and a GitHub link.
-- An Algorithms directory with six topic entries and five algorithm entries,
-  text search, difficulty filtering, result counts, and an empty-results message.
+- A page catalog that discovers matching page and metadata files, derives URLs
+  from their folders, and generates routes for published pages.
+- An Algorithms directory built from published catalog pages, with text search,
+  difficulty filtering, result counts, and an empty-results message.
+- Curated lesson recommendations that appear only when their pages are published,
+  with the section and its sidebar link hidden when none are available.
 - Shared topic-page components for breadcrumbs, headings, article sections, and
   a sticky desktop sidebar.
 - A centered 404 page with a decorative SVG illustration and recovery links.
 - Smooth anchor scrolling and animations that respect reduced-motion preferences.
 - Shared dark-theme colors and typography using Tailwind CSS v4.
 - ESLint, TypeScript checking, and Prettier formatting commands.
-- Twenty-three tests across five files covering routing, 404 recovery, desktop
-  and mobile navigation, homepage links, directory filtering, and card metadata.
+- Twenty-six tests across six files covering routing, 404 recovery, desktop
+  and mobile navigation, homepage links, directory filtering, card metadata,
+  and catalog construction and missing-file errors.
 - A combined local quality-check command and development setup guide.
 - GitHub Actions CI for pull requests and pushes to `main`.
 
-The directory lists topics and algorithm lessons whose destination pages have not
-been implemented yet. Those links, along with most navbar destinations, currently
-show the not-found page. All algorithm entries have `hasLiveTrace: false`;
-directory metadata does not mean an algorithm implementation or trace exists.
+Pages are discovered from matching `page.tsx` and `metadata.ts` files. Only pages
+marked `published: true` appear in generated routes and directory listings.
+Bubble Sort currently has an unpublished page scaffold, so the Algorithms
+directory has no published results or recommended lessons yet. Its lesson and
+interactive trace remain unfinished. Most navbar destinations are still planned
+pages and show the not-found page.
 
 The Concepts, Data Structures, and Patterns directories, individual lessons,
 algorithm implementations, execution traces, playback controls, and automated

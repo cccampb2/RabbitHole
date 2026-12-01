@@ -2,14 +2,19 @@ import { it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
-import AlgorithmsPage from "./Algorithms";
+import TopicDirectory from "./TopicDirectory";
+import { directoryItems } from "../../test/fixtures/directoryItems";
 
 it("filters algorithms regardless of capitalization and surrounding spaces", async () => {
   const user = userEvent.setup();
 
   render(
     <MemoryRouter>
-      <AlgorithmsPage />
+      <TopicDirectory
+        heading="Explore Algorithms"
+        description="Choose a topic"
+        items={directoryItems}
+      />
     </MemoryRouter>,
   );
 
@@ -33,7 +38,11 @@ it("searches descriptions and restores cards when the search is cleared.", async
 
   render(
     <MemoryRouter>
-      <AlgorithmsPage />
+      <TopicDirectory
+        heading="Explore Algorithms"
+        description="Choose a topic"
+        items={directoryItems}
+      />
     </MemoryRouter>,
   );
 
@@ -67,7 +76,11 @@ it("filters lessons by difficulty and restores topics at All levels.", async () 
 
   render(
     <MemoryRouter>
-      <AlgorithmsPage />
+      <TopicDirectory
+        heading="Explore Algorithms"
+        description="Choose a topic"
+        items={directoryItems}
+      />
     </MemoryRouter>,
   );
 
@@ -101,7 +114,11 @@ it("combines search and difficulty and reports no matches.", async () => {
 
   render(
     <MemoryRouter>
-      <AlgorithmsPage />
+      <TopicDirectory
+        heading="Explore Algorithms"
+        description="Choose a topic"
+        items={directoryItems}
+      />
     </MemoryRouter>,
   );
 
