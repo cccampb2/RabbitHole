@@ -3,8 +3,8 @@
 RabbitNotation is a frontend application built with React, TypeScript, and Vite.
 The current foundation includes routing, a responsive homepage, a searchable
 Algorithms directory, automatic page discovery, shared topic-page components,
-navigation, a footer, and a 404 recovery page. Bubble Sort has an unpublished page
-scaffold. The other main directories, completed lessons, algorithm implementations,
+navigation, a footer, and a 404 recovery page. Sorting is a published topic page;
+Bubble Sort has an unpublished page scaffold. The other main directories, completed lessons, algorithm implementations,
 execution traces, playback, and visualizers remain planned work.
 
 This document separates the current implementation from the intended direction.
@@ -36,26 +36,28 @@ The application is currently frontend-only. Vite produces static assets in
 
 ## Current components and pages
 
-| File                                                                                                          | Responsibility                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                                   | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                                              |
-| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                                 | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.                                 |
-| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                                 | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.                                           |
-| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                             | Renders the shared RabbitNotation wordmark.                                                                                               |
-| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                             | Renders the shared section heading, eyebrow, and description from props.                                                                  |
-| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                         | Composes the responsive headline, description, action links, note, and illustration.                                                      |
-| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                         | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.                                       |
-| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                             | Owns the category card data, section heading, and responsive grid.                                                                        |
-| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                                 | Renders a category link using its text, icon, destination, and accent-color props.                                                        |
-| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                                 | Owns the learning-step data and responsive grid within a full-width section background.                                                   |
-| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                                 | Renders one numbered learning step using its icon, title, and description props.                                                          |
-| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)                   | Composes the contribution artwork, heading, description, and GitHub link.                                                                 |
-| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                             | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing.                               |
-| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                         | Selects published algorithm-area pages, composes the directory and introduction, and filters curated recommendations and sidebar entries. |
-| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)       | Composes the unpublished Bubble Sort scaffold using breadcrumbs and a topic heading.                                                      |
-| [`pages/algorithms/sorting/bubble-sort/metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts) | Supplies Bubble Sort's title, description, publication status, kind, difficulty, complexity, and trace flag.                              |
-| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                                     | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.                                     |
-| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx)       | Draws the decorative branching paths and missing destination using SVG.                                                                   |
+| File                                                                                                          | Responsibility                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                                   | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                                               |
+| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                                 | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.                                  |
+| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                                 | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.                                            |
+| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                             | Renders the shared RabbitNotation wordmark.                                                                                                |
+| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                             | Renders the shared section heading, eyebrow, and description from props.                                                                   |
+| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                         | Composes the responsive headline, description, action links, note, and illustration.                                                       |
+| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                         | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.                                        |
+| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                             | Owns the category card data, section heading, and responsive grid.                                                                         |
+| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                                 | Renders a category link using its text, icon, destination, and accent-color props.                                                         |
+| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                                 | Owns the learning-step data and responsive grid within a full-width section background.                                                    |
+| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                                 | Renders one numbered learning step using its icon, title, and description props.                                                           |
+| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)                   | Composes the contribution artwork, heading, description, and GitHub link.                                                                  |
+| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                             | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing.                                |
+| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                         | Selects published algorithm-area pages, composes the directory and introduction, and filters curated recommendations and sidebar entries.  |
+| [`pages/algorithms/sorting/page.tsx`](../src/pages/algorithms/sorting/page.tsx)                               | Composes the published Sorting topic, filters its lesson directory, and supplies the overview, example, practical uses, and sidebar links. |
+| [`pages/algorithms/sorting/metadata.ts`](../src/pages/algorithms/sorting/metadata.ts)                         | Publishes Sorting as a topic with a title and description, without algorithm-specific metadata.                                            |
+| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)       | Composes the unpublished Bubble Sort scaffold using breadcrumbs and a topic heading.                                                       |
+| [`pages/algorithms/sorting/bubble-sort/metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts) | Supplies Bubble Sort's title, description, publication status, kind, difficulty, complexity, and trace flag.                               |
+| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                                     | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.                                      |
+| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx)       | Draws the decorative branching paths and missing destination using SVG.                                                                    |
 
 `App` supplies the shared header, main region, and footer. Page components own
 their top spacing and use `Container` where content needs the shared width and
@@ -109,8 +111,8 @@ concrete examples.
 
 The page eyebrow identifies the top-level category. A Sorting page and a Bubble
 Sort lesson both use `eyebrow="Algorithms"` on `TopicHeader`; the Bubble Sort
-scaffold already does this. Section
-eyebrows such as "Overview" are separate text-only labels. The current Algorithms
+scaffold already does this. Section eyebrows such as "Overview" are separate
+text-only labels. The current Algorithms
 page omits its page eyebrow and supplies "All levels" and "Self-paced" metadata.
 
 Sidebar entries must match existing section IDs. The Algorithms page uses
@@ -119,6 +121,13 @@ available; ordinary `#id` anchors target those sections. `TopicDirectory`
 currently owns the fixed ID `topics`, so use one
 directory per page. Breadcrumb arrays are still supplied explicitly; automatic
 generation is [planned contributor work](#planned-contributor-feature-automatic-breadcrumbs).
+
+The Sorting page uses the same layout with a directory and two article sections.
+Its `overview` explains sorting and shows `[4, 1, 3]` becoming `[1, 3, 4]` in a
+description list. Each label and value pair is grouped in a `div` so it occupies
+one grid cell. The example stacks on small screens and uses two columns from
+Tailwind's `sm` breakpoint. The `why-sort` section explains practical uses. Its
+sidebar targets `topics`, `overview`, and `why-sort`.
 
 ### Directory data and filtering
 
@@ -138,12 +147,19 @@ fields with one of two kinds:
   qualification. `hasLiveTrace` controls the optional "Live trace" badge.
 
 The current Bubble Sort scaffold is marked Beginner, `published: false`, and
-`hasLiveTrace: false`. There are no published directory results yet. Publication
-controls route and listing availability; trace availability is an independent
+`hasLiveTrace: false`. Sorting is published as a topic and is the current result
+in the Algorithms directory. Publication controls route and listing availability;
+trace availability is an independent
 claim that must correspond to a working trace. The isolated card test changes
 the flag on sample data to verify the badge; it does not enable a trace in the
 application. Extend the entry model when future lesson kinds need different
 metadata rather than requiring algorithm complexity on every concept or topic.
+
+Inside `SortingPage`, `sortingItems` filters the same `publishedPages` array with
+`page.to.startsWith("/algorithms/sorting/")`. The comparison uses derived URLs,
+not source filenames. The trailing slash excludes Sorting's own URL,
+`/algorithms/sorting`, while admitting nested lesson URLs. This directory has no
+published results while Bubble Sort is a draft.
 
 `TopicDirectory` keeps only `query` and `difficulty` in state. It calculates
 `filteredItems` during rendering; no effect or second state array is needed.
@@ -243,6 +259,12 @@ These imports run when the module loads, including draft imports. Pages are
 not lazy-loaded. The TypeScript glob generic states the expected export type;
 the `PageMetadata` annotation checks each authored metadata object.
 
+An automatically discovered page that imports the catalog creates an import cycle:
+the catalog imports the page, and that page imports the catalog. Sorting reads and
+filters `publishedPages` inside its component function, after module initialization,
+rather than at the top of its file. Follow this pattern in other discovered
+directory pages so they do not access the catalog before it is initialized.
+
 `pageCatalog` contains all discovered pairs. `publishedPages` filters that array
 using the `published` flag. `App` maps this subset to full-path `Route` elements;
 the Algorithms directory selects the same subset by its `/algorithms/` prefix.
@@ -261,20 +283,22 @@ remain manual in `App`; avoid defining a catalog page at the same URL.
 React Router runs in declarative mode. `BrowserRouter` supplies browser history,
 and `Routes` and `Route` in `App` choose the page component.
 
-| Path                    | Current result                   |
-| ----------------------- | -------------------------------- |
-| `/`                     | Home page.                       |
-| `/algorithms`           | Searchable Algorithms directory. |
-| A published catalog URL | Its discovered page component.   |
-| Draft or unknown path   | Not-found page.                  |
+| Path                    | Current result                                |
+| ----------------------- | --------------------------------------------- |
+| `/`                     | Home page.                                    |
+| `/algorithms`           | Searchable Algorithms directory.              |
+| `/algorithms/sorting`   | Published Sorting topic and lesson directory. |
+| A published catalog URL | Its discovered page component.                |
+| Draft or unknown path   | Not-found page.                               |
 
 The home and Algorithms routes are explicit. Nested content routes come from the
 published catalog and use full paths in the same `Routes` element; their URL
 slashes do not require another `Routes` element inside `AlgorithmsPage`.
 
 The Algorithms navbar control opens a dropdown; it does not navigate directly to
-`/algorithms`. The dropdowns contain destinations such as `/algorithms/sorting`,
-but those pages are not registered yet and currently use the not-found route.
+`/algorithms`. Its Sorting link now opens `/algorithms/sorting` through the
+published catalog route. Most other dropdown destinations are still planned pages
+and use the not-found route.
 The shared route prefixes and page routes in `SiteHeader` define the link URLs;
 adding a navigation entry alone does not create its page.
 

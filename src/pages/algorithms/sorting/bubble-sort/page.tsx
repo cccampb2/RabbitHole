@@ -10,6 +10,8 @@ export default function BubbleSort() {
         items={[
           { label: "RabbitNotation", to: "/" },
           { label: "Algorithms", to: "/algorithms" },
+          { label: "Sorting", to: "/algorithms/sorting" },
+
           { label: "Bubble Sort" },
         ]}
       />
