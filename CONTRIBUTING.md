@@ -60,25 +60,45 @@ prefixes include `feat/`, `fix/`, and `test/`.
 - Update affected documentation so it describes the actual project behavior.
 - Include dependency-file changes when intentionally adding or updating packages.
 
-## Add topic pages and directory entries
+## Add and publish a page
 
 - Reuse the [shared topic components](docs/architecture.md#topic-page-composition)
   for page width, breadcrumbs, headings, article sections, and sidebar navigation.
   Main directories share a design; individual lessons can choose their own
   relevant sections.
-- Directory data currently lives in `src/pages/Algorithms.tsx` and follows the
-  shared `DirectoryItem` type. Topic entries show "Lessons and examples".
-  Algorithm entries require difficulty, a time-complexity summary, and a
-  `hasLiveTrace` boolean. See the
+- Create a folder under `src/pages/` containing `page.tsx` and `metadata.ts`.
+  For example, `src/pages/algorithms/sorting/bubble-sort/` derives the URL
+  `/algorithms/sorting/bubble-sort`. Use these exact filenames; unrelated
+  component files are not discovered as pages.
+- Default-export a page component from `page.tsx`. Named-export `metadata` from
+  `metadata.ts` and annotate it with `PageMetadata` from
+  `src/catalog/pageTypes.ts`. Keeping metadata in a separate file also preserves
+  the component-only exports expected by the React Fast Refresh lint rule.
+- Every metadata object requires `title`, `description`, `published`, and `kind`.
+  Use `kind: "topic"` for broad subjects; their cards show "Lessons and examples"
+  and have no difficulty, complexity, or trace fields. Use `kind: "algorithm"`
+  for algorithm lessons and supply `difficulty`, `complexity`, and `hasLiveTrace`.
+  See the [catalog contract](docs/architecture.md#automatic-page-catalog) and
   [directory contract](docs/architecture.md#directory-data-and-filtering).
+- Keep `published: false` while a page is unfinished. Change it to `true` when
+  ready: the catalog adds its route, and published pages under `/algorithms/`
+  appear in the Algorithms directory. Do not add a second directory entry or
+  manually register the same catalog route in `App.tsx`. The home and Algorithms
+  root pages remain explicitly registered there.
 - Set `hasLiveTrace` to `true` only when the destination actually provides a
-  working trace. Adding metadata does not implement the lesson or register a
-  route.
+  working trace. `published` and `hasLiveTrace` serve different purposes: a
+  completed text lesson can be published without a trace. Metadata does not
+  implement either feature.
+- Always supply both files, including for drafts. The catalog throws an error
+  when a discovered page lacks metadata or metadata lacks its page component.
 - Match sidebar IDs to actual section IDs. Supply breadcrumb destinations
   explicitly until automatic generation is implemented.
-- When adding a page, register its route and verify direct navigation and the
-  links leading to it. Most current directory and dropdown destinations still
-  use the not-found route.
+- Verify direct navigation and the directory link after publishing. Navbar,
+  footer, homepage categories, and curated recommendations are maintained
+  separately; automatic discovery does not add links to each of those areas.
+  Recommendations in `Algorithms.tsx` retain their chosen order, but only matching
+  published pages are displayed. Most current dropdown destinations still use
+  the not-found route.
 
 ## Write educational content
 
@@ -126,6 +146,11 @@ resetting controls, result counts, and empty results. For page changes, check
 sidebar anchors, the header offset, and both 404 recovery links. The
 [manual browser checklist](docs/testing.md#manual-browser-checklist) covers these
 behaviors and the layout checks that jsdom does not perform.
+
+For catalog changes, also verify both publication states: a draft has no generated
+route or directory card, while a published page has both. Check recommendations
+and their sidebar link when the available list changes. Restore unfinished pages
+to `published: false` after previewing them locally.
 
 ## Open a pull request
 

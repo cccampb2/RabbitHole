@@ -2,9 +2,10 @@
 
 RabbitNotation is a frontend application built with React, TypeScript, and Vite.
 The current foundation includes routing, a responsive homepage, a searchable
-Algorithms directory, shared topic-page components, navigation, a footer, and a
-404 recovery page. The other main directories, individual lessons, algorithm
-implementations, execution traces, playback, and visualizers remain planned work.
+Algorithms directory, automatic page discovery, shared topic-page components,
+navigation, a footer, and a 404 recovery page. Bubble Sort has an unpublished page
+scaffold. The other main directories, completed lessons, algorithm implementations,
+execution traces, playback, and visualizers remain planned work.
 
 This document separates the current implementation from the intended direction.
 Update it as those boundaries become real code.
@@ -22,7 +23,11 @@ index.html -> src/main.tsx -> src/App.tsx
 - [`src/main.tsx`](../src/main.tsx) imports global CSS, creates the React root, and
   renders `App` inside `StrictMode` and React Router's `BrowserRouter`.
 - [`src/App.tsx`](../src/App.tsx) composes the shared header, main content region
-  with route definitions, and shared footer. Pages own their content containers.
+  with explicit root routes and generated published-page routes, and shared
+  footer. Pages own their content containers.
+- [`src/catalog/pageCatalog.ts`](../src/catalog/pageCatalog.ts) discovers page and
+  metadata files, builds their catalog, and exports the published subset used by
+  routes and the Algorithms directory.
 - `public/` contains static assets, including the rabbit favicon used by the HTML
   document.
 
@@ -31,24 +36,26 @@ The application is currently frontend-only. Vite produces static assets in
 
 ## Current components and pages
 
-| File                                                                                                    | Responsibility                                                                                              |
-| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                             | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                |
-| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                           | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.   |
-| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                           | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.             |
-| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                       | Renders the shared RabbitNotation wordmark.                                                                 |
-| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                       | Renders the shared section heading, eyebrow, and description from props.                                    |
-| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                   | Composes the responsive headline, description, action links, note, and illustration.                        |
-| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                   | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.         |
-| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                       | Owns the category card data, section heading, and responsive grid.                                          |
-| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                           | Renders a category link using its text, icon, destination, and accent-color props.                          |
-| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                           | Owns the learning-step data and responsive grid within a full-width section background.                     |
-| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                           | Renders one numbered learning step using its icon, title, and description props.                            |
-| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)             | Composes the contribution artwork, heading, description, and GitHub link.                                   |
-| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                       | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing. |
-| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                   | Owns the directory entries, page metadata, sidebar entries, introduction, and recommended lessons.          |
-| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                               | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.       |
-| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx) | Draws the decorative branching paths and missing destination using SVG.                                     |
+| File                                                                                                          | Responsibility                                                                                                                            |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                                   | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                                              |
+| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                                 | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.                                 |
+| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                                 | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.                                           |
+| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                             | Renders the shared RabbitNotation wordmark.                                                                                               |
+| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                             | Renders the shared section heading, eyebrow, and description from props.                                                                  |
+| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                         | Composes the responsive headline, description, action links, note, and illustration.                                                      |
+| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                         | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.                                       |
+| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                             | Owns the category card data, section heading, and responsive grid.                                                                        |
+| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                                 | Renders a category link using its text, icon, destination, and accent-color props.                                                        |
+| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                                 | Owns the learning-step data and responsive grid within a full-width section background.                                                   |
+| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                                 | Renders one numbered learning step using its icon, title, and description props.                                                          |
+| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)                   | Composes the contribution artwork, heading, description, and GitHub link.                                                                 |
+| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                             | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing.                               |
+| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                         | Selects published algorithm-area pages, composes the directory and introduction, and filters curated recommendations and sidebar entries. |
+| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)       | Composes the unpublished Bubble Sort scaffold using breadcrumbs and a topic heading.                                                      |
+| [`pages/algorithms/sorting/bubble-sort/metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts) | Supplies Bubble Sort's title, description, publication status, kind, difficulty, complexity, and trace flag.                              |
+| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                                     | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.                                     |
+| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx)       | Draws the decorative branching paths and missing destination using SVG.                                                                   |
 
 `App` supplies the shared header, main region, and footer. Page components own
 their top spacing and use `Container` where content needs the shared width and
@@ -101,21 +108,27 @@ students taking their first computer science courses and explain new terms with
 concrete examples.
 
 The page eyebrow identifies the top-level category. A Sorting page and a Bubble
-Sort lesson would both pass `eyebrow="Algorithms"` to `TopicHeader`. Section
+Sort lesson both use `eyebrow="Algorithms"` on `TopicHeader`; the Bubble Sort
+scaffold already does this. Section
 eyebrows such as "Overview" are separate text-only labels. The current Algorithms
 page omits its page eyebrow and supplies "All levels" and "Self-paced" metadata.
 
 Sidebar entries must match existing section IDs. The Algorithms page uses
-`topics`, `overview`, and `start-here`; ordinary `#id` anchors target those
-sections. `TopicDirectory` currently owns the fixed ID `topics`, so use one
+`topics` and `overview`, plus `start-here` only when recommended lessons are
+available; ordinary `#id` anchors target those sections. `TopicDirectory`
+currently owns the fixed ID `topics`, so use one
 directory per page. Breadcrumb arrays are still supplied explicitly; automatic
 generation is [planned contributor work](#planned-contributor-feature-automatic-breadcrumbs).
 
 ### Directory data and filtering
 
-`algorithmDirectoryItems` in `src/pages/Algorithms.tsx` currently contains six
-topics and five algorithms. The shared `DirectoryItem` type combines common
-`title`, `description`, and `to` fields with one of two kinds:
+`algorithmDirectoryItems` in `src/pages/Algorithms.tsx` is derived by filtering
+`publishedPages` for URLs starting with `/algorithms/`. It includes all published
+descendants, including broad subjects and individual lessons, rather than only
+immediate children. There is no separate manual directory-entry array.
+
+The shared `DirectoryItem` type combines common `title`, `description`, and `to`
+fields with one of two kinds:
 
 - `kind: "topic"` displays "Lessons and examples". It does not have difficulty,
   complexity, or trace-availability fields.
@@ -124,13 +137,13 @@ topics and five algorithms. The shared `DirectoryItem` type combines common
   displayed time-complexity summary, including its average or worst-case
   qualification. `hasLiveTrace` controls the optional "Live trace" badge.
 
-All five current algorithm entries are marked Beginner and have
-`hasLiveTrace: false`. A card is a directory entry, not an algorithm
-implementation, and a true flag must correspond to a working trace. The isolated
-card test uses sample data with the flag changed to true to verify the badge; it
-does not enable traces in the application. Extend the entry model when future
-lesson kinds need different metadata rather than requiring algorithm complexity
-on every concept or topic.
+The current Bubble Sort scaffold is marked Beginner, `published: false`, and
+`hasLiveTrace: false`. There are no published directory results yet. Publication
+controls route and listing availability; trace availability is an independent
+claim that must correspond to a working trace. The isolated card test changes
+the flag on sample data to verify the badge; it does not enable a trace in the
+application. Extend the entry model when future lesson kinds need different
+metadata rather than requiring algorithm complexity on every concept or topic.
 
 `TopicDirectory` keeps only `query` and `difficulty` in state. It calculates
 `filteredItems` during rendering; no effect or second state array is needed.
@@ -145,6 +158,20 @@ search or difficulty. Each input is associated with a visually hidden label.
 Its bordered wrapper uses `focus-within` to show the brand-colored focus state;
 the select fills its wrapper so its padded area also opens the control.
 
+### Recommended lessons
+
+`recommendedLessons` in `Algorithms.tsx` is a curated list of URLs and teaching
+descriptions. It defines an intentional learning order rather than discovering
+pages. `availableLessons` uses `flatMap` and `publishedPages.find` to keep only
+recommendations whose URLs have a published page, adding the title from that
+page's metadata. Unpublished and nonexistent destinations are omitted.
+
+Both the `start-here` section and its "Where to start" sidebar entry use
+`availableLessons.length > 0`. This keeps the sidebar aligned with actual
+sections and avoids showing an empty recommendation heading. Panels use their
+URLs as React keys and display numbers starting at `01`. Each panel owns its
+border, so empty grid columns do not look like part of a single large panel.
+
 ### Responsive topic layout
 
 - Topic headers and article layouts use their desktop arrangements from 801px.
@@ -157,16 +184,93 @@ the select fills its wrapper so its padded area also opens the control.
 - The directory has one column below 561px, two from 561px, and three from 901px.
 - The recommended lesson panels use one column below 651px and three from 651px.
 
+## Automatic page catalog
+
+The catalog connects content files, metadata, routes, and directory listings:
+
+```text
+src/pages/**/metadata.ts + src/pages/**/page.tsx
+                        |
+                 buildPageCatalog
+                        |
+                    pageCatalog
+                        |
+              filter published: true
+                        |
+                  publishedPages
+                  /            \
+          App route entries    Algorithms directory and recommendations
+```
+
+| File                                                                | Responsibility                                                                                               |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| [`catalog/pageTypes.ts`](../src/catalog/pageTypes.ts)               | Defines the `PageMetadata` discriminated union.                                                              |
+| [`catalog/pageCatalog.ts`](../src/catalog/pageCatalog.ts)           | Uses Vite glob imports to discover files, calls the builder, and exports `pageCatalog` and `publishedPages`. |
+| [`catalog/buildPageCatalog.ts`](../src/catalog/buildPageCatalog.ts) | Validates matching files and returns metadata, derived URLs, and page components without depending on Vite.  |
+
+### File and metadata convention
+
+For example:
+
+```text
+src/pages/algorithms/sorting/bubble-sort/
+  metadata.ts
+  page.tsx
+```
+
+`metadata.ts` exports a named `metadata` object annotated as `PageMetadata`.
+`page.tsx` default-exports a React component. The builder removes the glob key's
+`../pages` prefix and `/metadata.ts` suffix, producing
+`/algorithms/sorting/bubble-sort`. Metadata does not contain a `to` field.
+
+All metadata requires `title`, `description`, `published`, and `kind`.
+`kind: "topic"` has no additional fields. `kind: "algorithm"` also requires
+`difficulty`, `complexity`, and `hasLiveTrace`, matching the directory's card
+contract. Keep metadata separate from the component's exports for React Fast
+Refresh compatibility.
+
+The builder first checks that every discovered page has metadata. It then pairs
+each metadata file with a page, throwing if that component is missing. Both
+checks apply to drafts as well as published pages. Successful entries contain
+`{ ...metadata, to, Component }`. The three builder tests use supplied file maps
+to check the resulting entry and both missing-file errors.
+
+### Discovery and publication
+
+Both `import.meta.glob` calls in `pageCatalog.ts` use `eager: true`; named import
+selection loads `metadata`, while default import selection loads page components.
+These imports run when the module loads, including draft imports. Pages are
+not lazy-loaded. The TypeScript glob generic states the expected export type;
+the `PageMetadata` annotation checks each authored metadata object.
+
+`pageCatalog` contains all discovered pairs. `publishedPages` filters that array
+using the `published` flag. `App` maps this subset to full-path `Route` elements;
+the Algorithms directory selects the same subset by its `/algorithms/` prefix.
+Draft URLs therefore reach the wildcard 404 route, and drafts have no directory
+card. Setting `published: true` registers the route and includes its card without
+editing a second array. Curated recommendations appear only for published matches.
+
+The current Bubble Sort scaffold contains breadcrumbs and a topic heading and is
+unpublished. Keep it that way until its lesson is ready. The navbar, footer,
+homepage category links, and explicit breadcrumb arrays are maintained separately;
+the catalog does not generate them. The existing home and Algorithms root routes
+remain manual in `App`; avoid defining a catalog page at the same URL.
+
 ## Routing and static hosting
 
 React Router runs in declarative mode. `BrowserRouter` supplies browser history,
 and `Routes` and `Route` in `App` choose the page component.
 
-| Path                       | Current result                   |
-| -------------------------- | -------------------------------- |
-| `/`                        | Home page.                       |
-| `/algorithms`              | Searchable Algorithms directory. |
-| Any other application path | Not-found page.                  |
+| Path                    | Current result                   |
+| ----------------------- | -------------------------------- |
+| `/`                     | Home page.                       |
+| `/algorithms`           | Searchable Algorithms directory. |
+| A published catalog URL | Its discovered page component.   |
+| Draft or unknown path   | Not-found page.                  |
+
+The home and Algorithms routes are explicit. Nested content routes come from the
+published catalog and use full paths in the same `Routes` element; their URL
+slashes do not require another `Routes` element inside `AlgorithmsPage`.
 
 The Algorithms navbar control opens a dropdown; it does not navigate directly to
 `/algorithms`. The dropdowns contain destinations such as `/algorithms/sorting`,
@@ -175,10 +279,10 @@ The shared route prefixes and page routes in `SiteHeader` define the link URLs;
 adding a navigation entry alone does not create its page.
 
 The other main directory routes, including `/concepts`, `/data-structures`, and
-`/patterns`, are not registered yet. Neither are the topic and individual
-algorithm URLs listed in the directory. Unknown routes render the shared header
-and footer around `NotFoundPage`. Its "Go Home" link targets `/`, and "Explore
-Topics" targets `/algorithms`.
+`/patterns`, are not registered yet. The Bubble Sort scaffold's route is also
+unavailable while it remains unpublished. Draft and unknown routes render the
+shared header and footer around `NotFoundPage`. Its "Go Home" link targets `/`,
+and "Explore Topics" targets `/algorithms`.
 
 `BrowserRouter` uses ordinary paths rather than hash URLs. A production static
 host must serve `index.html` for application paths when someone opens or refreshes
@@ -270,13 +374,17 @@ The computational areas below are proposed, not existing directories. Introduce
 them when the first feature needs them rather than creating empty scaffolding in
 advance.
 
-| Area              | Responsibility                                                                  |
-| ----------------- | ------------------------------------------------------------------------------- |
-| `algorithms/`     | Computer science logic that operates on data independently of React.            |
-| `trace/`          | Execution recording, preserved snapshots, operation metadata, and validation.   |
-| `playback/`       | Selected step, play/pause state, speed, timers, and navigation through a trace. |
-| `visualizations/` | Rendering array, tree, or graph snapshots received as data.                     |
-| `content/`        | Explanations, complexity analysis, examples, exercises, and lesson metadata.    |
+| Area              | Responsibility                                                                             |
+| ----------------- | ------------------------------------------------------------------------------------------ |
+| `algorithms/`     | Computer science logic that operates on data independently of React.                       |
+| `trace/`          | Execution recording, preserved snapshots, operation metadata, and validation.              |
+| `playback/`       | Selected step, play/pause state, speed, timers, and navigation through a trace.            |
+| `visualizations/` | Rendering array, tree, or graph snapshots received as data.                                |
+| `content/`        | Optional separation of lesson explanations, examples, and exercises from page composition. |
+
+Page discovery and publication metadata already live beside their pages in
+`src/pages/**/metadata.ts`. A future content area would not replace that catalog
+convention without an explicit design change.
 
 The intended data flow is:
 
