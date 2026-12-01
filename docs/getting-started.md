@@ -52,9 +52,12 @@ Use a second terminal for tests and other commands while the server runs.
 - `/` shows the homepage, including the category cards and contribution links.
   "Start Exploring" links to its Explore section.
 - `/algorithms` shows published catalog pages under `/algorithms/`, followed by
-  an introduction and any available recommended lessons. The current Bubble Sort
-  scaffold is unpublished, so the directory shows zero results and the
-  recommendations section and its sidebar link are hidden.
+  an introduction and any available recommended lessons. Sorting currently appears
+  as a topic card. Recommendations and their sidebar link remain hidden because
+  the recommended lessons are unpublished or have not been created yet.
+- `/algorithms/sorting` shows the Sorting topic, with its lesson directory,
+  before-and-after example, practical uses, and sidebar links. Its directory
+  currently shows zero results because Bubble Sort remains unpublished.
 - `/algorithms/sorting/bubble-sort` currently shows the 404 page because the
   scaffold is marked `published: false`.
 - An unknown path such as `/does-not-exist` shows the 404 page. "Go Home" returns
@@ -77,8 +80,9 @@ routes and static-hosting requirements.
 To preview the existing Bubble Sort scaffold locally, temporarily change its
 `published` field to `true` in
 [`metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts), save, and
-open the generated URL or its Algorithms directory card. Its recommendation also
-appears. Return the field to `false` while the lesson remains unfinished. See
+open the generated URL or its card in either the Algorithms or Sorting directory.
+Its recommendation also appears on the Algorithms page. Return the field to
+`false` while the lesson remains unfinished. See
 [Contributing](../CONTRIBUTING.md#add-and-publish-a-page) for adding another page.
 
 ## Check your changes

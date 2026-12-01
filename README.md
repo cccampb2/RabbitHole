@@ -28,6 +28,8 @@ RabbitNotation is in early development. The repository currently includes:
   from their folders, and generates routes for published pages.
 - An Algorithms directory built from published catalog pages, with text search,
   difficulty filtering, result counts, and an empty-results message.
+- A published Sorting topic page with a filtered lesson directory, a
+  before-and-after example, practical uses, and sidebar navigation.
 - Curated lesson recommendations that appear only when their pages are published,
   with the section and its sidebar link hidden when none are available.
 - Shared topic-page components for breadcrumbs, headings, article sections, and
@@ -44,10 +46,11 @@ RabbitNotation is in early development. The repository currently includes:
 
 Pages are discovered from matching `page.tsx` and `metadata.ts` files. Only pages
 marked `published: true` appear in generated routes and directory listings.
-Bubble Sort currently has an unpublished page scaffold, so the Algorithms
-directory has no published results or recommended lessons yet. Its lesson and
-interactive trace remain unfinished. Most navbar destinations are still planned
-pages and show the not-found page.
+Sorting is published and appears in the Algorithms directory. Its own directory
+has no published lessons yet because Bubble Sort remains an unpublished scaffold.
+The Algorithms page's recommended lessons stay hidden until a recommended lesson
+is published. Bubble Sort's lesson and interactive trace remain unfinished. Most
+navbar destinations are still planned pages and show the not-found page.
 
 The Concepts, Data Structures, and Patterns directories, individual lessons,
 algorithm implementations, execution traces, playback controls, and automated

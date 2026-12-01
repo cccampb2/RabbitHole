@@ -435,12 +435,14 @@ Run the app and inspect desktop and mobile widths before submitting UI changes:
 | Publication        | Temporarily publish a local scaffold: its generated URL and directory card should work. Mark it unpublished again: its card disappears and the URL shows 404. Restore draft status before committing unfinished content. |
 | Recommendations    | Only published recommendations appear, in curated order. With none available, the section and its "Where to start" sidebar link disappear together. A single panel's border should not enclose empty grid columns.       |
 | Article            | Sidebar anchors reach existing sections; the sidebar is hidden below 801px and stays within the article layout when sticky on desktop; lesson panels stack below 651px.                                                  |
+| Sorting topic      | The Algorithms card and navbar Sorting link open `/algorithms/sorting`; the page does not list itself. Its three sidebar anchors work, and its before-and-after pairs stay together when stacked or side by side.        |
 | Card grid          | Directory cards use one column below 561px, two from 561px, and three from 901px; text and metadata remain readable.                                                                                                     |
 | 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                                                              |
 | Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                                                             |
 
-The current catalog contains only an unpublished Bubble Sort scaffold, so the
-Algorithms directory starts empty. Its filtering tests still run against fixtures.
+The current catalog contains the published Sorting topic and an unpublished
+Bubble Sort scaffold. The Algorithms directory lists Sorting; the Sorting
+directory has no published lessons yet. Filtering tests still use fixtures.
 Navbar destinations for planned pages and draft catalog URLs show the 404 page;
 published directory cards should lead to their generated routes. Use the
 [routing guide](architecture.md#routing-and-static-hosting) to distinguish expected
