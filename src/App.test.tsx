@@ -1,4 +1,4 @@
-import { it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import App from "./App";
 import { MemoryRouter } from "react-router";
@@ -68,4 +68,74 @@ it("opens the algorithms directory from the not-found page", async () => {
 
   const heading = screen.getByRole("heading", { level: 1 });
   expect(heading).toHaveTextContent("Algorithms");
+});
+
+describe("Credits", () => {
+  beforeEach(() => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("renders credits with author, license, and bundled notice links at /credits", () => {
+    render(
+      <MemoryRouter initialEntries={["/credits"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Credits" }),
+    ).toBeInTheDocument();
+
+    const hamburgerCredit = screen.getByRole("article", { name: "Game Icons" });
+    expect(
+      within(hamburgerCredit).getByRole("link", { name: "Delapouite" }),
+    ).toHaveAttribute("href", "https://delapouite.com/");
+    expect(
+      within(hamburgerCredit).getByRole("link", { name: "Hamburger menu" }),
+    ).toHaveAttribute(
+      "href",
+      "https://game-icons.net/1x1/delapouite/hamburger-menu.html",
+    );
+    expect(
+      within(hamburgerCredit).getByRole("link", { name: "CC BY 3.0" }),
+    ).toHaveAttribute("href", "https://creativecommons.org/licenses/by/3.0/");
+
+    const githubCredit = screen.getByRole("article", {
+      name: "Font Awesome Free",
+    });
+    expect(
+      within(githubCredit).getByRole("link", { name: "Fonticons, Inc." }),
+    ).toBeInTheDocument();
+    expect(
+      within(githubCredit).getByRole("link", { name: "CC BY 4.0" }),
+    ).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
+    expect(
+      screen.getByRole("link", { name: "Full third-party notices" }),
+    ).toHaveAttribute("href", "/THIRD_PARTY_NOTICES.txt");
+  });
+
+  it("opens credits from the shared footer", async () => {
+    const user = userEvent.setup();
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <App />
+      </MemoryRouter>,
+    );
+
+    const footer = screen.getByRole("contentinfo");
+    await user.click(within(footer).getByRole("link", { name: "Credits" }));
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Credits" }),
+    ).toBeInTheDocument();
+    expect(window.scrollTo).toHaveBeenCalledWith({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+  });
 });

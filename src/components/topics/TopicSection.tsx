@@ -16,7 +16,7 @@ export default function TopicSection({
   children,
 }: TopicSectionProps) {
   return (
-    <section id={id} className="scroll-mt-28">
+    <section id={id} className="min-w-0 scroll-mt-28">
       {eyebrow && (
         <div className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#8e96a4]">
           {eyebrow}
