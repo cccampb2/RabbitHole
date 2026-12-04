@@ -46,7 +46,15 @@ export default function SiteFooter() {
             </a>
           </nav>
           <div className="col-span-full flex flex-wrap justify-between gap-3 border-t border-[#1b1e24] pt-5 text-[10px] text-[#4f5662]">
-            <span>RabbitNotation is open source.</span>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span>RabbitNotation is open source.</span>
+              <Link
+                to="/credits"
+                className="text-text-secondary hover:text-white"
+              >
+                Credits
+              </Link>
+            </div>
             <span>© {new Date().getFullYear()} RabbitNotation</span>
           </div>
         </div>

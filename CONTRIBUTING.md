@@ -71,8 +71,11 @@ prefixes include `feat/`, `fix/`, and `test/`.
   `/algorithms/sorting/bubble-sort`. Use these exact filenames; unrelated
   component files are not discovered as pages.
 - Default-export a page component from `page.tsx`. Named-export `metadata` from
-  `metadata.ts` and annotate it with `PageMetadata` from
-  `src/catalog/pageTypes.ts`. Keeping metadata in a separate file also preserves
+  `metadata.ts` and check it against `PageMetadata` from
+  `src/catalog/pageTypes.ts`. Use `const metadata = { ... } satisfies PageMetadata`
+  to retain its specific kind and fields when importing it into the lesson.
+  Entries from the mixed catalog still require checking `kind` before accessing
+  algorithm-only fields. Keeping metadata in a separate file also preserves
   the component-only exports expected by the React Fast Refresh lint rule.
 - Every metadata object requires `title`, `description`, `published`, and `kind`.
   Use `kind: "topic"` for broad subjects; their cards show "Lessons and examples"
@@ -88,7 +91,10 @@ prefixes include `feat/`, `fix/`, and `test/`.
 - Set `hasLiveTrace` to `true` only when the destination actually provides a
   working trace. `published` and `hasLiveTrace` serve different purposes: a
   completed text lesson can be published without a trace. Metadata does not
-  implement either feature.
+  implement either feature. Pass the lesson's difficulty and complexity to
+  `TopicHeader` as labeled icon rows. Include the highlighted Interactive trace
+  row only when `hasLiveTrace` is true; do not duplicate the field values as text
+  in the page.
 - Always supply both files, including for drafts. The catalog throws an error
   when a discovered page lacks metadata or metadata lacks its page component.
 - Match sidebar IDs to actual section IDs. Supply breadcrumb destinations
@@ -99,6 +105,77 @@ prefixes include `feat/`, `fix/`, and `test/`.
   Recommendations in `Algorithms.tsx` retain their chosen order, but only matching
   published pages are displayed. Most current dropdown destinations still use
   the not-found route.
+
+## Add algorithm logic
+
+For a complete path from a new sorting function to its lesson page, follow
+[Add a sorting lesson](docs/adding-a-sorting-lesson.md). It includes the supported
+trace contract, a collector, a starter page, test guidance, and automatic discovery
+and publishing checks. The current array renderer supports comparisons and pair
+swaps; shifts and individual writes need an extension before they can be visualized.
+
+Keep computational code in `src/algorithms/`, separate from page components and
+React state. The first implementation is
+[`bubbleSort`](src/algorithms/sorting/bubbleSort.ts), with its
+[tests](src/algorithms/sorting/bubbleSort.test.ts) beside it. It accepts a number
+array, returns a new array in ascending order, and preserves the input.
+
+Agree on input and output types and whether the function may change its input
+before implementing an algorithm. Test the promised behavior, including empty
+input, duplicates, ordering, and input preservation where applicable. Explain
+memory used for an input copy separately from trace storage. Bubble Sort now
+accepts an optional callback for shared `ArrayTraceStep` events;
+`createBubbleSortTrace` collects those events into snapshots. General trace
+validation and additional renderers remain unfinished. Manual
+navigation and initial Play/Pause are available through
+`src/playback/useTracePlayback.ts`, with tests for scheduled advancement,
+custom delays and delay changes, pause/resume, manual actions stopping playback,
+and unmount cleanup. `seek(targetIndex)` pauses playback and clamps an integer
+step index to the recording's bounds, retaining zero for an empty trace. Its
+tests cover direct jumps, both boundaries, empty traces, and timer cancellation.
+The labeled Timeline slider calls `seek` with its selected integer index and
+stays synchronized with playback. It is disabled for a single-step trace and
+omitted, along with the other controls, for an empty trace.
+The optional second argument, `delayMs`, defaults to 500;
+changing it restarts the wait for the next step. `TraceWindow` provides a labeled
+0.5×, 1×, and 2× selector and converts the multiplier to `500 / speed` milliseconds.
+Its integration tests exercise Play/Pause, resuming to completion, and both
+non-default speeds through the rendered controls. Reuse
+`TraceWindow` and the current `ArrayVisualizer` for array lessons rather than
+duplicating their controls and cell styling. Follow the
+[reusable trace interface plan](docs/architecture.md#planned-reusable-trace-interface)
+and discuss those interfaces before introducing components for another domain.
+
+Reuse [`ArrayInput`](src/components/trace/ArrayInput.tsx) for array lesson forms.
+It accepts `value`, `error`, `onChange`, and `onSubmit` props and displays the
+shared limits from [`parseArrayInput`](src/trace/parseArrayInput.ts). The lesson
+page supplies its algorithm-specific trace generator to
+[`useArrayTrace`](src/hooks/useArrayTrace.ts), which owns the input state,
+validation, frame creation, and recording IDs. Keep the form
+outside the keyed `TraceWindow` so replacing a recording resets playback and
+speed without recreating the input or losing focus. New tree or graph controls
+can be separate components while sharing the playback window.
+
+The [array trace hook tests](src/hooks/useArrayTrace.test.ts) use a supplied test
+generator to verify initialization, editing without generating another recording,
+valid loads and run IDs, and invalid input followed by a valid correction. Keep
+these tests independent of any particular sorting implementation.
+
+Playback buttons retain their visible text labels alongside decorative Lucide
+icons from the existing `react-icons/lu` package. Keep those icons hidden from
+assistive technology so button names remain clear.
+
+Before adding an icon set, check its upstream artwork license as well as the
+React Icons package license. See the [icon license audit](docs/icon-licenses.md)
+for the current inventory, individual hamburger-icon author credit, and the
+shipped notices. When introducing new artwork, update
+[`CreditsPage.tsx`](src/pages/CreditsPage.tsx) and the single maintained
+[`public/THIRD_PARTY_NOTICES.txt`](public/THIRD_PARTY_NOTICES.txt) file with author
+credits, source and license links, and any required full notices and adaptation
+statements. Preserve upstream notices when updating dependencies. The Credits
+page is linked from the shared footer and links to that public file; Vite copies
+the file into the production build. Check the built copy before publishing.
+An `aria-label` is an accessibility name, not a license attribution.
 
 ## Write educational content
 
@@ -111,6 +188,15 @@ Give each section a distinct purpose. Avoid repeating an overview paragraph unde
 a different heading or requiring every lesson to have identical sections. Keep
 the shared visual styling while choosing useful headings, examples, comparisons,
 and exercises for the subject.
+
+Use [`CodeExample`](src/components/code/CodeExample.tsx) to present optional
+`pseudocode`, required `source` text, an optional `language` label (default
+`TypeScript`), and an optional `sourceDescription`. Keep lesson-specific text in
+the page and the shared presentation in the component. For actual project code,
+use a Vite `?raw` import so the displayed implementation follows the source file.
+[`CodeBlock`](src/components/code/CodeBlock.tsx) provides the labeled,
+keyboard-focusable, scrollable block and can also display standalone snippets.
+Code is presented as text; these components do not execute it.
 
 Use difficulty labels for individual lessons rather than broad topics. Base a
 label on prerequisites and explain them: "arrays and loops" is more useful than

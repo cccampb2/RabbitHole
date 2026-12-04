@@ -3,12 +3,21 @@
 RabbitNotation is a frontend application built with React, TypeScript, and Vite.
 The current foundation includes routing, a responsive homepage, a searchable
 Algorithms directory, automatic page discovery, shared topic-page components,
-navigation, a footer, and a 404 recovery page. Sorting is a published topic page;
-Bubble Sort has an unpublished page scaffold. The other main directories, completed lessons, algorithm implementations,
-execution traces, playback, and visualizers remain planned work.
+navigation, a footer, a Credits page with bundled icon notices, and a 404 recovery
+page. Sorting is a published topic page. Bubble Sort has a tested algorithm,
+snapshot recording, lesson content, and animated cells with manual and automatic
+playback. A shared hook supplies playback navigation to a generic trace window.
+The other main directories, additional lessons and algorithms, and additional
+visualizers remain planned work.
 
 This document separates the current implementation from the intended direction.
 Update it as those boundaries become real code.
+
+For a practical walkthrough using the existing components, see
+[Add a sorting lesson](adding-a-sorting-lesson.md). The current array adapter
+supports comparison and swap events on a fixed-length array. Sorting algorithms
+that shift or write values need additional trace and rendering support; the
+existing event model does not describe those operations.
 
 ## Current startup flow
 
@@ -29,7 +38,8 @@ index.html -> src/main.tsx -> src/App.tsx
   metadata files, builds their catalog, and exports the published subset used by
   routes and the Algorithms directory.
 - `public/` contains static assets, including the rabbit favicon used by the HTML
-  document.
+  document and the maintained `THIRD_PARTY_NOTICES.txt` file. Vite copies these
+  assets unchanged into production builds.
 
 The application is currently frontend-only. Vite produces static assets in
 `dist/` for deployment.
@@ -54,10 +64,19 @@ The application is currently frontend-only. Vite produces static assets in
 | [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                         | Selects published algorithm-area pages, composes the directory and introduction, and filters curated recommendations and sidebar entries.  |
 | [`pages/algorithms/sorting/page.tsx`](../src/pages/algorithms/sorting/page.tsx)                               | Composes the published Sorting topic, filters its lesson directory, and supplies the overview, example, practical uses, and sidebar links. |
 | [`pages/algorithms/sorting/metadata.ts`](../src/pages/algorithms/sorting/metadata.ts)                         | Publishes Sorting as a topic with a title and description, without algorithm-specific metadata.                                            |
-| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)       | Composes the unpublished Bubble Sort scaffold using breadcrumbs and a topic heading.                                                       |
+| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)       | Composes the Bubble Sort lesson, shared input and trace, worked pass, reusable code example, time/memory explanation, and sidebar.         |
 | [`pages/algorithms/sorting/bubble-sort/metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts) | Supplies Bubble Sort's title, description, publication status, kind, difficulty, complexity, and trace flag.                               |
 | [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                                     | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.                                      |
 | [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx)       | Draws the decorative branching paths and missing destination using SVG.                                                                    |
+
+[`pages/CreditsPage.tsx`](../src/pages/CreditsPage.tsx) credits the four imported
+icon sets, Feather's original artwork, and the React Icons component library.
+It reuses `TopicLayout`, `Breadcrumbs`, and `TopicHeader`, with responsive credit
+cards and a link to the complete public icon notices. Its `/credits` route is
+declared explicitly in `App`; it is an informational page, so it is not added to
+the learning-page catalog or lesson directories. The footer links to it beside
+the open-source note. On mount the Credits page scrolls to the top, so opening
+it from a footer does not retain the previous page's scrolled position.
 
 `App` supplies the shared header, main region, and footer. Page components own
 their top spacing and use `Container` where content needs the shared width and
@@ -146,11 +165,13 @@ fields with one of two kinds:
   displayed time-complexity summary, including its average or worst-case
   qualification. `hasLiveTrace` controls the optional "Live trace" badge.
 
-The current Bubble Sort scaffold is marked Beginner, `published: false`, and
-`hasLiveTrace: false`. Sorting is published as a topic and is the current result
-in the Algorithms directory. Publication controls route and listing availability;
-trace availability is an independent
-claim that must correspond to a working trace. The isolated card test changes
+Bubble Sort is marked Beginner with `published: true` and `hasLiveTrace: true`.
+It appears alongside Sorting in the Algorithms directory and displays the Live
+trace card badge. Its lesson header reads difficulty and complexity from the
+same metadata object, and conditionally adds a highlighted Interactive trace
+row. Trace availability is an independent claim that must correspond to a working
+trace. Keep unfinished pages unpublished before merging.
+The isolated card test changes
 the flag on sample data to verify the badge; it does not enable a trace in the
 application. Extend the entry model when future lesson kinds need different
 metadata rather than requiring algorithm complexity on every concept or topic.
@@ -159,7 +180,8 @@ Inside `SortingPage`, `sortingItems` filters the same `publishedPages` array wit
 `page.to.startsWith("/algorithms/sorting/")`. The comparison uses derived URLs,
 not source filenames. The trailing slash excludes Sorting's own URL,
 `/algorithms/sorting`, while admitting nested lesson URLs. This directory has no
-published results while Bubble Sort is a draft.
+published results when all nested lessons are drafts; Bubble Sort is currently
+published and appears here.
 
 `TopicDirectory` keeps only `query` and `difficulty` in state. It calculates
 `filteredItems` during rendering; no effect or second state array is needed.
@@ -234,7 +256,11 @@ src/pages/algorithms/sorting/bubble-sort/
   page.tsx
 ```
 
-`metadata.ts` exports a named `metadata` object annotated as `PageMetadata`.
+`metadata.ts` exports a named `metadata` object checked against `PageMetadata`.
+Bubble Sort uses `const metadata = { ... } satisfies PageMetadata`, preserving
+its algorithm-specific fields for direct use in its page. Catalog entries still
+use the mixed `PageMetadata` type, so consumers check `kind` before reading
+algorithm-only fields.
 `page.tsx` default-exports a React component. The builder removes the glob key's
 `../pages` prefix and `/metadata.ts` suffix, producing
 `/algorithms/sorting/bubble-sort`. Metadata does not contain a `to` field.
@@ -257,7 +283,8 @@ Both `import.meta.glob` calls in `pageCatalog.ts` use `eager: true`; named impor
 selection loads `metadata`, while default import selection loads page components.
 These imports run when the module loads, including draft imports. Pages are
 not lazy-loaded. The TypeScript glob generic states the expected export type;
-the `PageMetadata` annotation checks each authored metadata object.
+the `PageMetadata` annotation or `satisfies PageMetadata` checks each authored
+metadata object.
 
 An automatically discovered page that imports the catalog creates an import cycle:
 the catalog imports the page, and that page imports the catalog. Sorting reads and
@@ -272,8 +299,10 @@ Draft URLs therefore reach the wildcard 404 route, and drafts have no directory
 card. Setting `published: true` registers the route and includes its card without
 editing a second array. Curated recommendations appear only for published matches.
 
-The current Bubble Sort scaffold contains breadcrumbs and a topic heading and is
-unpublished. Keep it that way until its lesson is ready. The navbar, footer,
+The Bubble Sort page contains breadcrumbs, header metadata, an animated cell
+trace using `createBubbleSortTrace`, a worked pass, a reusable code view,
+time/memory explanations, and a practice exercise. It is currently published.
+The navbar, footer,
 homepage category links, and explicit breadcrumb arrays are maintained separately;
 the catalog does not generate them. The existing home and Algorithms root routes
 remain manual in `App`; avoid defining a catalog page at the same URL.
@@ -303,8 +332,8 @@ The shared route prefixes and page routes in `SiteHeader` define the link URLs;
 adding a navigation entry alone does not create its page.
 
 The other main directory routes, including `/concepts`, `/data-structures`, and
-`/patterns`, are not registered yet. The Bubble Sort scaffold's route is also
-unavailable while it remains unpublished. Draft and unknown routes render the
+`/patterns`, are not registered yet. Bubble Sort's URL opens its scaffold when
+published and reaches the not-found route when unpublished. Draft and unknown routes render the
 shared header and footer around `NotFoundPage`. Its "Go Home" link targets `/`,
 and "Explore Topics" targets `/algorithms`.
 
@@ -341,6 +370,15 @@ array. Each menu has a label, route prefix, and dropdown page entries.
 The mobile toggle crossfades and rotates between the hamburger and close icons.
 Its icon transition and the panel entrance animation respect reduced-motion
 preferences. Icons come from `react-icons`.
+
+The [icon license audit](icon-licenses.md) lists the four used sets and their
+different notice requirements. The footer's `/credits` link makes author and
+license information discoverable, and that page links to
+[`public/THIRD_PARTY_NOTICES.txt`](../public/THIRD_PARTY_NOTICES.txt). This single
+notice file preserves the React Icons MIT, Lucide ISC and Feather MIT, and Line
+Awesome MIT notices, plus Font Awesome and Game Icons credits, license links,
+and adaptation notes. It is copied into `dist/` by Vite and referenced using
+`import.meta.env.BASE_URL` so the file link follows the configured deployment base.
 
 ## Shared styling
 
@@ -391,20 +429,291 @@ job. GitHub's repository settings separately make that check required and requir
 pull requests for changes to `main`. Those protection settings are managed on
 GitHub, not by the workflow file.
 
+## Current algorithm implementation
+
+[`src/algorithms/sorting/bubbleSort.ts`](../src/algorithms/sorting/bubbleSort.ts)
+exports `bubbleSort(values, onStep?)`. It accepts a number array and an optional
+callback receiving `ArrayTraceStep` values, returns a new array sorted from
+smallest to largest, and leaves the input unchanged. It has no React, page, timer,
+or rendering dependency. Existing callers can omit the callback.
+
+The function copies the input, then compares adjacent values and swaps pairs
+whose left value is larger. Each pass leaves the largest remaining value at the
+right edge, so later passes exclude the already sorted suffix. A `swapped` flag
+resets at the start of each pass and becomes true on a swap; a pass with no swaps
+ends the sort early.
+
+For `n` values, best-case time is `O(n)` on already sorted input; average and
+worst-case time are `O(n²)`. The input copy uses `O(n)` extra space. The swapping
+logic itself uses constant extra storage, but that does not make the complete
+sorted-copy function an `O(1)`-space operation. Without a callback, optional calls
+skip creating trace snapshots. With a callback, snapshot copying and storage add
+the costs described below. The six unit tests cover representative orderings, empty and single-value
+inputs, duplicates and negatives, a separate return array, and preserved input.
+
+## Current array trace recording
+
+[`src/trace/arrayTraceStep.ts`](../src/trace/arrayTraceStep.ts) defines a shared
+`ArrayTraceStep` union. Every step contains a `values: number[]` snapshot.
+`start` and `complete` steps have no active indexes. `compare` and `swap` steps
+also require an `indices: [number, number]` tuple identifying two array positions.
+
+Bubble Sort reports `start` after copying the input, `compare` before testing
+each neighboring pair, `swap` after exchanging that pair, and `complete` before
+returning the result. Every event gets its own values array. Completion is
+reported even for empty, single-value, and already sorted inputs.
+
+[`createBubbleSortTrace`](../src/algorithms/sorting/createBubbleSortTrace.ts)
+collects those events: it creates a typed steps array, calls `bubbleSort` with a
+callback that appends each event, and returns the collected `ArrayTraceStep[]`.
+It reuses the sorting implementation rather than repeating its loops. These
+functions run synchronously and record a sequence for later playback; they do
+not animate or render anything. Five trace tests verify the event sequence and
+indexes for a swap, a single no-swap pass on sorted input, start and completion
+for empty and single-value inputs, and independence of snapshots and input. The
+six algorithm tests separately exercise sorting without a callback.
+
+## Current array input parsing
+
+[`src/trace/parseArrayInput.ts`](../src/trace/parseArrayInput.ts) is a React-free
+helper returning either `{ ok: true, values: number[] }` or
+`{ ok: false, error: string }`. It accepts 1–12 comma-separated numbers whose
+converted values are integers between -99 and 99, inclusive. Surrounding
+whitespace, zero, negatives, and duplicates are supported.
+
+The helper checks the entry count before converting values, then validates each
+entry from left to right. Empty entries, non-integers, and out-of-range values
+receive separate messages identifying the one-based entry number. Count and
+range messages use the exported limits so instructions can share the same
+constants. The shared array trace hook calls this helper when the Load Numbers
+form is submitted. Invalid input displays the returned error and preserves the current
+recording and selected step. Valid input clears the error and creates new frames
+with `createArrayFrames(createTrace(result.values))`, using the generator supplied
+by the lesson page.
+
+## Current array trace hook
+
+[`src/hooks/useArrayTrace.ts`](../src/hooks/useArrayTrace.ts) accepts a
+`createTrace: ArrayTraceGenerator` callback and `initialValues: number[]`.
+The callback takes numbers and returns `ArrayTraceStep[]`; Bubble Sort supplies
+`createBubbleSortTrace`. The hook uses `createArrayFrames` to enrich the raw
+steps with item IDs, keeping that conversion out of individual lesson pages.
+
+It returns `inputText`, `setInputText`, `inputError`, `traceRun`, and
+`handleLoadNumbers`. State initializer functions create the initial text and
+recording when the hook's state is initialized; ordinary input edits do not
+regenerate the recording. The initial values seed the state, and changing the
+arguments on a rerender does not automatically replace it. A valid submission
+uses the current generator callback, clears any error, and increments the run
+ID. An invalid submission keeps the recording and run ID unchanged.
+
+Four direct hook tests use a tracked generator that returns a single start
+snapshot. They verify that the supplied generator initializes the recording,
+raw steps become visual frames, ordinary editing and rerendering do not record
+again, valid submissions pass parsed numbers and increment the ID even when
+reloading identical input, and invalid input preserves the run without calling
+the generator. A valid correction clears the previous error.
+
+## Current code examples
+
+[`src/components/code/CodeBlock.tsx`](../src/components/code/CodeBlock.tsx)
+accepts `code: string` and `label: string`. It displays preformatted text in a
+named region with system monospace typography, bounded height, scrolling, and
+keyboard focus. This keeps snippet styling consistent across lessons.
+
+[`src/components/code/CodeExample.tsx`](../src/components/code/CodeExample.tsx)
+composes those blocks. Its required `source` prop supplies the implementation;
+optional `pseudocode` renders above it. `language` controls the implementation
+label and defaults to `TypeScript`. An optional `sourceDescription` explains
+details specific to that implementation. Native `details` and `summary`
+elements provide expansion without another React state variable.
+
+The Bubble Sort page owns its pseudocode text and imports
+`bubbleSort.ts?raw` as the displayed source. It passes both into `CodeExample`
+inside the Code `TopicSection`. Other lessons can use different strings and
+language labels with the same components. The source is rendered as text, not
+executed. The page also uses `TopicBody` and `OnThisPage` for the overview,
+interactive trace, worked pass, Code, and time/memory sections. Practice and
+final lesson review remain in progress.
+
+## Current array input form
+
+[`src/components/trace/ArrayInput.tsx`](../src/components/trace/ArrayInput.tsx)
+is a controlled component with four props:
+
+- `value: string` is the page's editable text.
+- `error: string | null` supplies the validation error, if any.
+- `onChange: (value: string) => void` reports text edits.
+- `onSubmit: () => void` asks the page to load the entered numbers.
+
+The component renders the Numbers field, instructions derived from the exported
+parser limits, an optional alert, and a Load Numbers button. It prevents the
+browser's default form submission, so clicking the button or pressing Enter
+calls the same callback. It does not parse numbers, run an algorithm, generate
+trace frames, or store its own copy of the controlled text. `useId` gives each
+instance distinct field, help, and error IDs. The input's `aria-describedby`
+references its own instructions and optional error; `aria-invalid` reflects the
+supplied error state.
+
+The Bubble Sort page gets `inputText`, `inputError`, and
+`traceRun: { id, steps }` from `useArrayTrace` and passes its handler to the form.
+The hook increments the run ID only after a valid submission, and the page uses
+that ID as the playback window's key. This remounts the window,
+cancels its previous timer, and resets the selected step and speed to their
+initial values. `ArrayInput` stays outside that keyed window, preserving its
+DOM node and keyboard focus. Reloading identical values also creates a fresh
+run. Tree and graph editors can be separate components chosen by their pages;
+the generic window does not need an array/tree switch.
+
+Three component tests cover controlled editing and button/Enter submission,
+accessible help/error updates, and multiple independent instances. Two Bubble
+Sort page tests verify loading and reloading recordings, playback and speed
+reset, input focus, preserving the current recording on invalid input, and
+clearing errors after a valid load.
+
+## Current playback
+
+[`src/playback/useTracePlayback.ts`](../src/playback/useTracePlayback.ts) accepts
+`stepCount`, the number of recorded trace steps, and an optional `delayMs` argument
+defaulting to 500. It returns `stepIndex`, `next`,
+`previous`, `reset`, `canNext`, `canPrevious`, `isPlaying`, `play`, `pause`, and `seek`.
+
+The hook stores the selected index, initially zero, and an `isPlaying` flag,
+initially false. Next advances one step
+up to `stepCount - 1`; Previous moves back one step down to zero; Reset returns
+to zero. Navigation uses functional state updates, and availability flags are
+derived from the index and count rather than stored as additional state.
+
+`seek(targetIndex)` accepts an integer step index, pauses playback, and clamps it
+between zero and the final index with
+`Math.max(0, Math.min(targetIndex, stepCount - 1))`. The outer lower bound keeps
+an empty trace at index zero. Seeking selects an existing snapshot; it does not
+run the algorithm again. The trace window's Timeline slider calls this action.
+
+The consuming component keeps the actual steps, calls
+`useTracePlayback(trace.length)`, and selects `trace[stepIndex]` for its renderer.
+The hook does not inspect step contents or import the array trace type, so the
+same navigation can serve array, tree, and graph renderers. For an empty trace,
+index zero is a placeholder and both navigation flags are false; the component
+must show an empty state instead of rendering a missing step.
+
+Seventeen hook tests cover initialization, forward and backward boundaries, Reset,
+empty and single-step traces, scheduled advancement and completion, pause/resume,
+manual actions stopping playback, custom delays, delay changes, and unmount
+cleanup, seeking bounds and empty traces, and seeking canceling autoplay.
+The hook does not automatically reset when the supplied trace changes. Its
+consumer must reset or remount playback when replacing a recording. Bubble Sort
+does this with the run ID as the window's key; its page integration tests verify
+replacement and reloading without losing input focus.
+
+Play starts only when another step is available; Pause clears `isPlaying`.
+Next, Previous, Reset, and Seek pause before changing the index. An effect schedules
+one timeout using `delayMs` while playing and before the last step. Its callback advances
+the index directly and stops playback if that advance reaches the end. A new
+effect run schedules the following step, while cleanup cancels the previous
+timeout when dependencies change or the component unmounts. This is a scheduled
+delay rather than a real-time guarantee. The timer tests advance a fake clock to
+verify the schedule and cancellation without waiting for real time to pass.
+
+Changing `delayMs` cancels the pending timeout and starts a full wait using the
+new delay, preserving the current index and playing state. It does not carry
+elapsed time from the old delay into the new one. The trace window derives this
+argument from its selected speed multiplier.
+
+## Current trace window
+
+[`src/components/trace/TraceWindow.tsx`](../src/components/trace/TraceWindow.tsx)
+accepts generic `TraceWindowProps<TStep>`:
+
+- `title: string` supplies the heading.
+- `steps: TStep[]` contains the recorded sequence.
+- `renderStep: (step: TStep) => ReactNode` supplies the selected step's display.
+
+The same generic parameter connects the step list to its renderer. The window
+stores `speed` in local state, initially 1, calls
+`useTracePlayback(steps.length, 500 / speed)`, and selects `steps[stepIndex]`. It displays
+the title and calls `renderStep` when that step exists. Otherwise it shows
+"No steps recorded yet." without rendering navigation controls. Next and
+Previous use the hook's availability flags. Play/Pause changes its label and
+handler with `isPlaying`; Play is disabled when stopped at the end. Reset is
+disabled at index zero only when stopped, remaining available to cancel playback
+before its first tick.
+The labeled Speed select offers 0.5×, 1×, and 2×. Its string value is converted
+to a number before updating state. These multipliers give 1000ms, 500ms, and
+250ms delays respectively; changing speed preserves the selected snapshot.
+The Timeline range input shares the controls row and is limited to 128px. It
+tracks `stepIndex`, advances in whole indexes, and calls `seek` on change, pausing
+automatic playback. Its accessible value describes the one-based step and total.
+The slider is disabled when fewer than two steps exist and is omitted for an
+empty trace. Previous, Next, Play/Pause, and Reset include decorative 16px Lucide
+icons beside their visible text, with the icon changing alongside Play/Pause.
+The shared panel and controls use existing theme tokens. A wrapping header row
+contains the title and a polite, atomic live counter displaying one-based step
+numbers, or `Step 0 of 0` for an empty trace. Live announcements are off while
+playing and polite while stopped, with atomic counter text. Native disabled buttons are visibly
+muted, and enabled controls have brand-colored hover borders and keyboard focus.
+Four integration tests use a supplied renderer for string steps to verify Next,
+Previous, Reset, updated counter text, disabled boundary controls, and empty
+state rendering without snapshot content or navigation buttons, Play/Pause and
+resuming to completion, live-counter settings, and 0.5×/2× speed changes during
+playback. These checks do
+not verify computed colors, responsive layout, or motion.
+
+The Bubble Sort page calls `useArrayTrace(createBubbleSortTrace, [4, 1, 3, 2])`
+to initialize the input and recording state. It passes
+the current recording to the window with a renderer returning
+`<ArrayVisualizer step={step} />`. Clicking a navigation button
+selects an existing step rather than recording the sort again. Comparison steps
+can have the same values as the preceding snapshot; movement in value order
+appears at swap steps. Load Numbers replaces the recording only after validation;
+the cells animate between recorded positions when reduced motion is not enabled.
+
+## Current array cell visualizer
+
+[`src/components/visualizations/ArrayVisualizer.tsx`](../src/components/visualizations/ArrayVisualizer.tsx)
+accepts one `step: ArrayFrame`. `createArrayFrames` enriches the recorded steps
+with `{ id, value }` items, assigning IDs from starting positions and exchanging
+their order on swap events. The visualizer keys cells by those stable IDs,
+including for duplicate values. It renders cells in consistent ID order and uses
+their snapshot indexes for horizontal transforms, keeping DOM moves from
+interrupting CSS transitions. A separate `sr-only` ordered list follows
+`step.items` in snapshot order and is labeled "Array values". The animated list
+is `aria-hidden`, preventing its ID order from becoming the accessible reading
+order or causing duplicate value announcements. The visualizer establishes a
+relative positioning context to keep its hidden list inside the scroll area.
+The trace window uses safe centering: short arrays stay centered, while arrays
+wider than the panel align to its start so the first cell remains reachable.
+
+For comparison and swap steps, the renderer selects `step.indices`; otherwise
+its active-index list is empty. The list is explicitly typed as `number[]` so
+the tuple-or-empty-array expression supports numeric `includes` checks. Active
+comparison cells get violet text, borders, and a subtle violet background.
+Swapping cells use gold/amber, and every cell becomes green/emerald at completion.
+Other cells use the shared panel surface. A message selected by `step.kind`
+distinguishes start, comparison, swap, and completion states. Cell transforms use
+200ms ease-in-out transitions under `motion-safe`; reduced-motion users receive
+the selected positions immediately. Two frame tests verify duplicate identities,
+preservation of earlier frames, and a nonadjacent swap that leaves intervening
+items in place. One renderer test verifies accessible list order before
+and after a swap and that only one list is exposed to role queries. Browser
+movement and actual screen-reader checks remain separate from these DOM tests.
+
 ## Planned application boundaries
 
-`src/pages/` and `src/components/` already provide page composition and shared UI.
-The computational areas below are proposed, not existing directories. Introduce
+`src/pages/` and `src/components/` provide page composition and shared UI, while
+`src/algorithms/` contains independent algorithm logic and its algorithm-specific
+trace collector. `src/trace/` defines the shared array step type and input parser, and
+`src/playback/` contains index navigation and timed playback. Generic panels and the first
+array renderer live under `src/components/trace/` and
+`src/components/visualizations/`. The controlled array input also lives under
+`src/components/trace/`. Broader trace validation remains future work. The additional areas
+below are proposed, not existing directories. Introduce
 them when the first feature needs them rather than creating empty scaffolding in
 advance.
 
-| Area              | Responsibility                                                                             |
-| ----------------- | ------------------------------------------------------------------------------------------ |
-| `algorithms/`     | Computer science logic that operates on data independently of React.                       |
-| `trace/`          | Execution recording, preserved snapshots, operation metadata, and validation.              |
-| `playback/`       | Selected step, play/pause state, speed, timers, and navigation through a trace.            |
-| `visualizations/` | Rendering array, tree, or graph snapshots received as data.                                |
-| `content/`        | Optional separation of lesson explanations, examples, and exercises from page composition. |
+| Area       | Responsibility                                                                             |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| `content/` | Optional separation of lesson explanations, examples, and exercises from page composition. |
 
 Page discovery and publication metadata already live beside their pages in
 `src/pages/**/metadata.ts`. A future content area would not replace that catalog
@@ -425,14 +734,15 @@ Validated input -> algorithm execution and trace generation -> preserved steps
 Algorithm logic must not manipulate React components or control animation timers.
 Trace generation records what happened; playback chooses which recorded step to
 show; rendering and educational content explain that step. The exact interface
-between algorithms and trace generation remains design work for the trace
-milestone.
+for array steps, index navigation, and initial timed playback is now in place;
+other domains, input replacement, and additional rendering interfaces remain design work.
 
-## Proposed first trace approach
+## Snapshot storage and remaining trace work
 
-Start with bounded, complete snapshots for the first array visualizer. This makes
+The first array trace records complete snapshots. This makes
 previous-step navigation and timeline seeking straightforward. For `S` snapshots
 of an array containing `n` elements, copied array storage costs roughly `O(S * n)`.
+Copying those arrays also adds `O(S * n)` time beyond the ordinary sorting work.
 Snapshots must preserve earlier states when later execution changes working data.
 
 Event deltas can reduce repeated state but require reconstruction when seeking.
@@ -441,9 +751,60 @@ and validation complexity. Revisit these alternatives after measuring the first
 implementation. Trace storage overhead should be explained separately from the
 algorithm's own auxiliary space.
 
-These are proposals, not implemented contracts. Agree on the step format,
-operation granularity, input and trace limits, and validation before implementing
-the system. Bubble Sort will be the first complete algorithm lesson.
+The initial array step format, Bubble Sort recording, bounded array input, and
+per-run playback reset are implemented. General trace limits, runtime trace
+validation, and additional renderers remain to be built. Other input domains
+will need their own validation and limits. Bubble Sort will be the first
+complete algorithm lesson.
+
+## Planned reusable trace interface
+
+Build a shared trace window for contributors to reuse across algorithms and data
+structures. A lesson supplies its display name, input values, and a function
+that generates the trace. The name is a label; the supplied function determines
+the actual execution steps. Do not select algorithm behavior from a title string.
+
+The proposed responsibilities are:
+
+- `TraceWindow` supplies the shared panel, heading, status, input-control area,
+  current-step explanation area, and playback controls.
+- Shared playback state tracks the current step, play/pause, stepping, reset,
+  speed, and seeking without inspecting array, tree, or graph internals.
+- The window accepts the step list and a renderer through a render prop or
+  children callback. Keep its step type generic so it is not tied to number arrays.
+- `ArrayVisualizer` renders numeric snapshots as bars or numbered cells. Add a
+  display option when both modes are needed; they share the array step format.
+- `TreeVisualizer` renders nodes and parent/child connections. Its snapshots
+  need topology as well as values. A graph renderer likewise needs vertices and
+  edges, with its own highlighting information.
+- Labels such as "value" or "node" belong to the relevant domain interface.
+  Changing a label alone does not provide the data needed to render a tree.
+
+For the first lesson, connect `createBubbleSortTrace` to the window and an array
+renderer. Build the shared shell and controls for this working case, then add
+other renderers as those lessons arrive. The playback hook and first
+generic window are implemented with a numbered-cell renderer, counter, and
+operation explanations, and a separate reusable array input. Bar mode, other domain renderers,
+extensions to the
+initial prop API remain planned.
+
+### Array swap motion
+
+Show a subtle position exchange when two array items swap, rather than only
+replacing their displayed numbers or changing bar heights. Use short, restrained
+movement, initially around 180–220ms at normal playback speed, with a clear
+comparison highlight and no large bounce or decorative effects. Respect reduced
+motion preferences with immediate state changes and useful static highlighting.
+
+The renderer owns animation; algorithm execution and trace recording remain
+synchronous and independent of animation timers. Use the selected step's kind
+and affected indexes together with the previous snapshot to determine movement.
+Playback speed, rapid stepping, Reset, and seeking must leave the visual state
+aligned with the selected snapshot and cancel obsolete movement as needed.
+
+Stable item identities and the initial horizontal movement are implemented using
+`ArrayFrame.items`, stable visual DOM order, and CSS transform transitions.
+Playback-speed coordination and broader motion verification remain future work.
 
 ## Planned contributor feature: automatic breadcrumbs
 

@@ -7,16 +7,25 @@ For installation and the full command reference, see
 
 ## Current coverage
 
-The suite currently contains 26 tests across six files:
+The suite currently contains 72 tests across fifteen files:
 
-| File                                                                                                | Tests | Coverage                                                                                                                                                |
-| --------------------------------------------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`src/App.test.tsx`](../src/App.test.tsx)                                                           | 5     | Home heading and brand class, the Algorithms route, unknown routes, and both 404 recovery links.                                                        |
-| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)         | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                          |
-| [`src/components/topics/TopicDirectory.test.tsx`](../src/components/topics/TopicDirectory.test.tsx) | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results. |
-| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                     | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                               |
-| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx)   | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                    |
-| [`src/catalog/buildPageCatalog.test.ts`](../src/catalog/buildPageCatalog.test.ts)                   | 3     | Metadata and component association, the derived URL, and errors for a page without metadata or metadata without a page.                                 |
+| File                                                                                                                    | Tests | Coverage                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/App.test.tsx`](../src/App.test.tsx)                                                                               | 7     | Home heading and brand class, Algorithms and Credits routes, unknown routes, 404 recovery, Credits author/license/notice links, and footer navigation to Credits.                                          |
+| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)                             | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                                                                             |
+| [`src/components/topics/TopicDirectory.test.tsx`](../src/components/topics/TopicDirectory.test.tsx)                     | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results.                                                    |
+| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                                         | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                                                                                  |
+| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx)                       | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                                                                       |
+| [`src/catalog/buildPageCatalog.test.ts`](../src/catalog/buildPageCatalog.test.ts)                                       | 3     | Metadata and component association, the derived URL, and errors for a page without metadata or metadata without a page.                                                                                    |
+| [`src/algorithms/sorting/bubbleSort.test.ts`](../src/algorithms/sorting/bubbleSort.test.ts)                             | 6     | Mixed order, empty and single-value inputs, sorted and reverse-ordered inputs, negatives and duplicates, separate return arrays, and input preservation.                                                   |
+| [`src/algorithms/sorting/createBubbleSortTrace.test.ts`](../src/algorithms/sorting/createBubbleSortTrace.test.ts)       | 5     | Trace event order and indexes, one no-swap pass for sorted input, empty and single-value lifecycles, and independent snapshots and input.                                                                  |
+| [`src/playback/useTracePlayback.test.ts`](../src/playback/useTracePlayback.test.ts)                                     | 17    | Initial state, navigation and seek bounds, Reset, empty and single-step traces, timed advancement and completion, custom delays and delay changes, pause/resume, manual cancellation, and unmount cleanup. |
+| [`src/components/trace/TraceWindow.test.tsx`](../src/components/trace/TraceWindow.test.tsx)                             | 4     | Manual navigation, counter and supplied renderer updates, disabled boundaries, empty state, Play/Pause and resuming to completion, live-counter settings, and speed selection during playback.             |
+| [`src/components/visualizations/createArrayFrames.test.ts`](../src/components/visualizations/createArrayFrames.test.ts) | 2     | Stable item IDs for duplicates and nonadjacent swaps, with intervening items and earlier frames preserved.                                                                                                 |
+| [`src/components/visualizations/ArrayVisualizer.test.tsx`](../src/components/visualizations/ArrayVisualizer.test.tsx)   | 1     | Accessible array order before and after a swap, without exposing a duplicate animated list.                                                                                                                |
+| [`src/components/trace/ArrayInput.test.tsx`](../src/components/trace/ArrayInput.test.tsx)                               | 3     | Controlled editing, button and Enter submission, accessible instructions/errors, and unique associations for multiple instances.                                                                           |
+| [`src/pages/algorithms/sorting/bubble-sort/page.test.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.test.tsx)   | 2     | Validated loading and reloading, playback and speed reset, preserved input focus, and keeping the current trace on invalid input before a valid correction.                                                |
+| [`src/hooks/useArrayTrace.test.ts`](../src/hooks/useArrayTrace.test.ts)                                                 | 4     | Supplied generator initialization and frame conversion, editing without rerecording, valid loads and run IDs, and invalid-input preservation followed by valid correction.                                 |
 
 The six desktop header tests cover opening, toggling closed, outside clicks,
 Escape with focus restoration, switching between categories, and selecting a
@@ -30,6 +39,17 @@ The App recovery tests start at an unknown route, click "Go Home" or "Explore
 Topics", and verify the destination page's main heading. These exercise the
 application's routes rather than checking only an `href` attribute.
 
+The Credits tests render `/credits` directly to verify its heading and the Game
+Icons and Font Awesome author and license links, including the supplied
+"Hamburger menu" title and the public notices URL. A separate user-event test
+clicks Credits within the shared footer and verifies the destination heading
+and the request to scroll to the top. These two cases mock `window.scrollTo`
+inside their own group because jsdom does not implement browser scrolling; the
+mock is restored after each test. Desktop and mobile browser checks separately
+verify the actual layout, absence of horizontal overflow, and footer navigation.
+These tests cover attribution presentation and navigation; production copying
+of the full notices is verified against the built file, not by jsdom.
+
 The directory tests render `TopicDirectory` directly with the controlled data in
 [`src/test/fixtures/directoryItems.ts`](../src/test/fixtures/directoryItems.ts).
 They cover search and difficulty together, including a topic that matches the
@@ -37,15 +57,29 @@ search but must disappear under a lesson difficulty. They also check the empty
 message and singular/plural count. These tests no longer render `AlgorithmsPage`
 or depend on which real pages are published. The card test separately uses sample
 data with `hasLiveTrace` changing from false to true; the real Bubble Sort
-scaffold has no trace.
+page has an animated cell trace with active-pair highlights, operation labels,
+and playback controls. Its real metadata now enables the trace badge; its header
+also conditionally shows the highlighted Interactive trace row. The fixture card
+test verifies both badge states independently of the real page's publication.
 
 The catalog builder tests call the function directly with controlled file maps.
 They do not discover real files, render pages, or test Vite's glob mechanism.
 Publication-driven routes, recommendation visibility, and their sidebar link have
 been checked manually; the current builder tests do not automate those behaviors.
 
-Algorithm implementation, trace, playback, and browser tests will be added with
-those features.
+Bubble Sort's six tests call the pure function without rendering React. They
+verify the sorted-copy contract, including a different returned array for sorted
+input and unchanged original values when reverse-ordered input is sorted. They
+do not measure comparison counts or prove the early-exit optimization's runtime.
+They also do not pass the optional trace callback. The five separate
+`createBubbleSortTrace` tests verify that recording through that callback produces
+the expected event sequence, comparison and swap indexes, lifecycle steps for
+empty and single-value arrays, and independent snapshots. A sorted three-value
+input produces exactly two comparisons and no swaps, checking early exit for
+that input without asserting timing.
+
+Further algorithm, trace, playback, and browser tests will be added with those
+features.
 Playwright and browser test commands are not configured yet. Link assertions do
 not establish that every linked page exists; most dropdown destinations currently
 use the not-found route.
@@ -72,10 +106,19 @@ Keep unit and component tests beside the code they test:
 src/
   App.tsx
   App.test.tsx
+  algorithms/
+    sorting/
+      bubbleSort.ts
+      bubbleSort.test.ts
+      createBubbleSortTrace.ts
+      createBubbleSortTrace.test.ts
   catalog/
     buildPageCatalog.ts
     buildPageCatalog.test.ts
   components/
+    code/
+      CodeBlock.tsx
+      CodeExample.tsx
     layout/
       SiteHeader.tsx
       SiteHeader.test.tsx
@@ -84,19 +127,43 @@ src/
       DirectoryCard.test.tsx
       TopicDirectory.tsx
       TopicDirectory.test.tsx
+    trace/
+      ArrayInput.tsx
+      ArrayInput.test.tsx
+      TraceWindow.tsx
+      TraceWindow.test.tsx
+    visualizations/
+      ArrayVisualizer.tsx
+      ArrayVisualizer.test.tsx
+      arrayFrameTypes.ts
+      createArrayFrames.ts
+      createArrayFrames.test.ts
   pages/
     Algorithms.tsx
     HomePage.tsx
     HomePage.test.tsx
+    algorithms/
+      sorting/
+        bubble-sort/
+          page.tsx
+          page.test.tsx
+  hooks/
+    useArrayTrace.ts
+    useArrayTrace.test.ts
+  playback/
+    useTracePlayback.ts
+    useTracePlayback.test.ts
   test/
     setup.ts
     fixtures/
       directoryItems.ts
+  trace/
+    arrayTraceStep.ts
+    parseArrayInput.ts
 ```
 
 Use `.test.ts` for tests containing ordinary TypeScript and `.test.tsx` when JSX
-is needed. For example, a future `bubbleSort.test.ts` should live beside its
-algorithm implementation.
+is needed. `bubbleSort.test.ts` lives beside its algorithm implementation.
 
 `src/test/setup.ts` contains shared initialization. `src/test/fixtures/` contains
 controlled sample inputs; the directory fixture includes a topic and two Beginner
@@ -322,6 +389,30 @@ when they are part of the behavior being tested.
 A regular function does not need React rendering. Import it, call it with a known
 input, and assert its return value or other intended effects.
 
+The current [Bubble Sort tests](../src/algorithms/sorting/bubbleSort.test.ts)
+import `bubbleSort`, call it with numeric arrays, and use `toEqual` for expected
+values. No DOM or router is involved. Run them with:
+
+```bash
+npm run test -- src/algorithms/sorting/bubbleSort.test.ts
+```
+
+The sorted-copy contract needs more than a sorted result. These two checks
+express different promises:
+
+```ts
+const input = [5, 4, 3, 2, 1];
+const result = bubbleSort(input);
+
+expect(result).not.toBe(input);
+expect(input).toEqual([5, 4, 3, 2, 1]);
+```
+
+The first checks that the returned array is a separate object. The second checks
+that the original values and order were preserved. A function could modify its
+input and then copy it, so checking separate references alone would not verify
+input preservation. The existing test also checks the sorted result.
+
 For an algorithm, useful cases will include empty input, one element, duplicates,
 already ordered input, and reverse order where applicable. Check the documented
 input-mutation policy and other invariants as well as the final result.
@@ -377,6 +468,248 @@ The current default test environment is jsdom. That does not require every test
 to render a component. Pure logic tests can use a Node environment as the suite
 grows.
 
+## Test recorded traces
+
+Run the trace tests with:
+
+```bash
+npm run test -- src/algorithms/sorting/createBubbleSortTrace.test.ts
+```
+
+For input `[2, 1]`, the expected trace is a start snapshot, comparison at indexes
+`[0, 1]`, swap at those indexes, and a completion snapshot. The comparison
+contains `[2, 1]`; the swap contains `[1, 2]`. A whole-array `toEqual` assertion
+checks event order, values, indexes, and the number of steps together.
+
+`ArrayTraceStep` is a union: start and completion steps have no `indices`.
+Checking a step's `kind` with `expect` does not narrow its TypeScript type for a
+later property access. Use a whole-object assertion, or narrow the type with an
+ordinary `if` checking for `compare` or `swap` before reading `indices`.
+
+The independence test intentionally edits the first and swap snapshots after
+recording. It checks that the comparison and completion snapshots still contain
+their original values and that input remains unchanged. This catches arrays
+shared between steps that should be separate, even when their initial contents
+are equal. Together with the event-sequence test, it checks preservation of past
+states during sorting and independence after recording. The snapshots are
+separate mutable arrays, not frozen objects.
+
+These tests verify recording data. They do not exercise playback, visual
+highlighting, input limits, or rendering; those features remain to be built.
+
+## Test a stateful hook
+
+The [playback tests](../src/playback/useTracePlayback.test.ts) use `renderHook`
+from React Testing Library to run `useTracePlayback` inside a test component.
+Read the hook's latest returned object through `result.current`:
+
+```ts
+const { result } = renderHook(() => useTracePlayback(3));
+expect(result.current.stepIndex).toBe(0);
+```
+
+Directly invoking a hook action changes React state. Wrap that call in `act`
+from the same library so updates finish before the next assertion:
+
+```ts
+act(() => {
+  result.current.next();
+});
+
+expect(result.current.stepIndex).toBe(1);
+```
+
+The forward and backward tests check an intermediate index and then attempt to
+pass the boundary. The Reset test first verifies that playback left index zero.
+These preconditions prevent a test from passing when an action does nothing.
+Tests use `toBe` for number and boolean values; `toEqual` also works for those
+primitives, while arrays and objects usually need content comparisons.
+
+The eight manual cases use a fixed count for each hook instance. The two seek
+cases verify jumping to an intermediate index, clamping above and below the
+valid range, updated navigation flags, and retaining index zero with navigation
+disabled for an empty trace. Nine additional
+cases in `describe("automatic playback")` verify the timer behavior:
+
+- No advancement before 500ms, advancement at 500ms, and stopping at the last step.
+- A supplied 1000ms delay, with no advancement at 999ms and advancement at 1000ms.
+- Changing the delay during playback, canceling the old timeout and waiting the
+  full new delay while preserving the index and playing state.
+- Pausing at an intermediate position and resuming from it.
+- Next, Previous, and Reset canceling automatic advancement (one case per action).
+- Seeking to an intermediate step canceling automatic advancement and preserving
+  the requested position after the clock advances further.
+- Unmounting canceling the pending timeout.
+
+`beforeEach` calls `vi.useFakeTimers()` only for tests in that group. The test
+controls the clock with `vi.advanceTimersByTime(...)`; it still runs the real
+hook and timeout callback. Wrap clock advancement in `act` because the callback
+updates React state. Start playback and advance time in separate `act` blocks so
+React can run the effect and schedule its timeout first. Advance successive
+ticks in separate blocks too: each render schedules the next timeout.
+
+The group's `afterEach` unmounts rendered hooks with `cleanup()` before calling
+`vi.useRealTimers()`. This lets effect cleanup cancel fake timers before the real
+clock is restored. `vi.getTimerCount()` checks that a pending timeout disappears
+on unmount.
+
+These seventeen hook cases do not verify changing recordings, rendered controls, or
+visualization. Four separate `TraceWindow` integration tests verify manual button
+navigation, the supplied renderer, Play/Pause, and speed selection.
+The timeline slider is connected to the tested seek action, but its input wiring
+is not yet covered by a window test. Additional visualizers remain future work.
+
+## Test the trace window
+
+Run its four tests with:
+
+```bash
+npm run test -- src/components/trace/TraceWindow.test.tsx
+```
+
+The navigation test renders `TraceWindow` with string steps `First`, `Second`,
+and `Third`, plus a `renderStep` callback displaying each string in a paragraph.
+This exercises its generic API without importing an algorithm or array step type.
+It uses `userEvent.setup()` and awaited button clicks to check selected content,
+counter updates, Previous, Reset, and disabled controls at the boundaries.
+
+The empty-state test supplies no steps and a renderer that would display
+"Unexpected step". It checks the empty message and `Step 0 of 0`, then verifies
+that the renderer's content and all buttons are absent. `queryByText` supports
+the absence check; `queryAllByRole("button")` returns an array whose expected
+length is zero.
+
+The two cases in `describe("automatic playback controls")` use fake timers and
+string snapshots. The first clicks Play, advances to the second snapshot, pauses,
+checks that time no longer advances the display, then resumes to completion. It
+also checks the Play/Pause labels, the disabled Play button at completion, and
+the counter's live-announcement setting while playing and stopped.
+
+The second starts at 1×, changes the Speed combobox to 2× during playback, and
+checks advancement after 250ms. It then selects 0.5× and checks advancement after
+1000ms. Assertions immediately before each deadline verify that playback does
+not advance early. This tests the selector-to-hook connection, not just the
+selected option's value.
+
+These timer-focused cases use synchronous `fireEvent.click` and
+`fireEvent.change` for DOM events, with `act` around manual clock advancement.
+This avoids an async user-event/fake-timer compatibility issue in the installed
+Testing Library version. The existing manual navigation case continues to use
+awaited `userEvent` interactions. The group unmounts the window before restoring
+real timers.
+
+The window has no routing dependency, so these tests do not use `MemoryRouter`.
+They verify interactions and rendered output, not cell colors, layout, or swap
+animation. Input replacement remains outside these window tests; the hook tests
+also cover timed advancement and cancellation independently of rendered controls.
+
+## Test shared array trace state
+
+Run the hook's four tests with:
+
+```bash
+npm run test -- src/hooks/useArrayTrace.test.ts
+```
+
+`vi.fn(recordStart)` wraps a small test generator so the tests can observe its
+arguments and call counts. It returns a single starting snapshot and performs
+no sorting. The hook still uses the real parser and frame converter, so the
+tests verify that the supplied generator's data reaches the visual recording.
+
+The four cases cover:
+
+- Initial input text, no error, run ID zero, and item IDs added to the returned
+  snapshot.
+- Editing and ordinary rerendering preserving the same recording without calling
+  the generator again.
+- Parsing whitespace, zero, negatives, and duplicates for a valid load, then
+  incrementing the run ID on an identical reload too.
+- Invalid input preserving the recording and text without invoking the generator,
+  followed by a valid correction that clears the error.
+
+Text edits and submission use separate `act` blocks so the handler reads the
+latest state. These tests exercise shared recording state; playback timers and
+visual behavior remain covered separately.
+
+## Test array input and lesson integration
+
+Run the shared form's three tests with:
+
+```bash
+npm run test -- src/components/trace/ArrayInput.test.tsx
+```
+
+A small stateful test component owns the input value and passes it into
+`ArrayInput`, just as a lesson page would. The test edits that value and submits
+using both Load Numbers and Enter, checking that editing alone does not submit.
+The error test uses `rerender` to supply and remove an error and checks the
+input's accessible description and invalid state. The multiple-instance test
+verifies that each field points to its own error instead of sharing fixed IDs.
+
+Run the two Bubble Sort page tests with:
+
+```bash
+npm run test -- src/pages/algorithms/sorting/bubble-sort/page.test.tsx
+```
+
+These tests render the real page inside `MemoryRouter`, including the form,
+shared `useArrayTrace` hook, parser, recording functions, playback window, and
+array renderer. They check
+that typing preserves the current recording and submitting valid input selects
+the new recording's first step at 1× speed. Reloading the same numbers must reset
+the recording again. The input keeps focus across these updates, protecting its
+position outside the keyed playback window. The invalid-input case preserves
+the current values and step, exposes the error as the field's description, and
+then clears it after valid input containing zero and repeated negative values.
+These checks do not verify horizontal scrolling or animated movement.
+
+## Test visualization identities and reading order
+
+Run the visualization regression tests with:
+
+```bash
+npm run test -- src/components/visualizations
+```
+
+The frame test records `[2, 1, 2]` and builds visual frames. The two equal values
+start with different IDs. It checks the original item assignments, the first
+swap's ID/value pairs, and the completion frame so position changes cannot
+silently assign an item a different value or identity.
+
+A second frame test supplies a comparison and a nonadjacent swap of positions 0
+and 3 in `[4, 2, 3, 1]`. It checks that the outside items exchange identities,
+the middle items retain theirs, and earlier frames stay unchanged. This verifies
+the shared adapter supports swapping sorts beyond Bubble Sort's adjacent pairs.
+
+The renderer test uses explicit starting and swap frames, independent of the
+frame builder. `rerender` changes the selected frame; `within` restricts list-item
+queries to the named accessible list. Its contents must change from `2, 1, 2` to
+`1, 2, 2`, and default role queries must expose only one list. The animated list
+stays in stable ID order for transitions and is hidden from the accessibility
+tree; the separate accessible list follows snapshot order.
+
+These tests verify data associations and accessible DOM structure. They do not
+verify CSS transition smoothness, computed colors, narrow-screen scrolling,
+reduced-motion behavior, or actual screen-reader speech. Inspect those in a
+browser alongside the existing manual checks.
+
+The [sorting lesson walkthrough](adding-a-sorting-lesson.md) was also exercised
+in a temporary project copy with a separate sorting implementation and its own
+trace collector. Its starter metadata and page compiled directly from the guide.
+Temporary integration checks verified draft and published routing, automatic
+cards in both directories, nonadjacent swap identities, valid loads, input errors,
+playback reset, and source display without editing shared routing or directories.
+Those temporary checks are not included in the suite count above, and no example
+lesson is shipped with the app. When shared interfaces change, repeat that
+walkthrough or use a real second algorithm contribution to verify the guide.
+
+The browser check covered desktop and 390px mobile layouts, centered four-value
+traces, reachability of both ends of a 12-value trace, absence of horizontal page
+overflow, keyboard seeking to completion, and the actual source viewer. This
+exposed and corrected unsafe centering and a hidden-list positioning issue in
+the shared visualizer. Keep checking maximum-length inputs when changing its
+layout; jsdom does not measure these scroll and positioning behaviors.
+
 ## Shared setup and imports
 
 [`vite.config.ts`](../vite.config.ts) selects jsdom and registers
@@ -426,23 +759,28 @@ not the appearance of its SVG illustration.
 
 Run the app and inspect desktop and mobile widths before submitting UI changes:
 
-| Area               | Check                                                                                                                                                                                                                    |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Header             | Desktop dropdowns and mobile navigation switch at 768px; outside clicks close menus; Escape closes menus and returns keyboard focus to the trigger.                                                                      |
-| Homepage           | Start Exploring reaches the category section with the heading visible below the header; category and contribution links have the intended destinations.                                                                  |
-| Directory          | Search titles and descriptions with mixed case and surrounding spaces; clear the search; change and reset difficulty; combine both controls and check result counts and empty results.                                   |
-| Directory controls | Tab shows a purple outer border on the search and difficulty controls; the select's padded area opens it; controls wrap without horizontal overflow.                                                                     |
-| Publication        | Temporarily publish a local scaffold: its generated URL and directory card should work. Mark it unpublished again: its card disappears and the URL shows 404. Restore draft status before committing unfinished content. |
-| Recommendations    | Only published recommendations appear, in curated order. With none available, the section and its "Where to start" sidebar link disappear together. A single panel's border should not enclose empty grid columns.       |
-| Article            | Sidebar anchors reach existing sections; the sidebar is hidden below 801px and stays within the article layout when sticky on desktop; lesson panels stack below 651px.                                                  |
-| Sorting topic      | The Algorithms card and navbar Sorting link open `/algorithms/sorting`; the page does not list itself. Its three sidebar anchors work, and its before-and-after pairs stay together when stacked or side by side.        |
-| Card grid          | Directory cards use one column below 561px, two from 561px, and three from 901px; text and metadata remain readable.                                                                                                     |
-| 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                                                              |
-| Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                                                             |
+| Area               | Check                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Header             | Desktop dropdowns and mobile navigation switch at 768px; outside clicks close menus; Escape closes menus and returns keyboard focus to the trigger.                                                                       |
+| Homepage           | Start Exploring reaches the category section with the heading visible below the header; category and contribution links have the intended destinations.                                                                   |
+| Directory          | Search titles and descriptions with mixed case and surrounding spaces; clear the search; change and reset difficulty; combine both controls and check result counts and empty results.                                    |
+| Directory controls | Tab shows a purple outer border on the search and difficulty controls; the select's padded area opens it; controls wrap without horizontal overflow.                                                                      |
+| Publication        | Temporarily publish a local scaffold: its generated URL and directory card should work. Mark it unpublished again: its card disappears and the URL shows 404. Restore draft status before committing unfinished content.  |
+| Recommendations    | Only published recommendations appear, in curated order. With none available, the section and its "Where to start" sidebar link disappear together. A single panel's border should not enclose empty grid columns.        |
+| Article            | Sidebar anchors reach existing sections; the sidebar is hidden below 801px and stays within the article layout when sticky on desktop; lesson panels stack below 651px.                                                   |
+| Code examples      | Pseudocode is visible; the implementation starts collapsed and toggles with the mouse or keyboard. Expanded source matches the algorithm file, code blocks accept keyboard focus, and long lines scroll inside the panel. |
+| Sorting topic      | The Algorithms card and navbar Sorting link open `/algorithms/sorting`; the page does not list itself. Its three sidebar anchors work, and its before-and-after pairs stay together when stacked or side by side.         |
+| Card grid          | Directory cards use one column below 561px, two from 561px, and three from 901px; text and metadata remain readable.                                                                                                      |
+| 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                                                               |
+| Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                                                              |
 
-The current catalog contains the published Sorting topic and an unpublished
-Bubble Sort scaffold. The Algorithms directory lists Sorting; the Sorting
-directory has no published lessons yet. Filtering tests still use fixtures.
+The catalog currently contains published Sorting and Bubble Sort pages, so
+Bubble Sort appears in both directories and the recommendations. Its
+`hasLiveTrace: true` enables the card badge. During lesson review, check the
+header's Beginner, O(n²) average and worst, and purple Interactive trace rows at
+desktop and mobile widths. Unpublishing Bubble Sort removes its cards and
+recommendation and makes its URL show the 404 page. Filtering tests
+use fixtures regardless of these publication settings.
 Navbar destinations for planned pages and draft catalog URLs show the 404 page;
 published directory cards should lead to their generated routes. Use the
 [routing guide](architecture.md#routing-and-static-hosting) to distinguish expected

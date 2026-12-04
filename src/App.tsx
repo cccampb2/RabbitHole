@@ -5,6 +5,7 @@ import SiteHeader from "./components/layout/SiteHeader";
 import AlgorithmsPage from "./pages/Algorithms";
 import SiteFooter from "./components/layout/SiteFooter";
 import { publishedPages } from "./catalog/pageCatalog";
+import CreditsPage from "./pages/CreditsPage";
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/algorithms" element={<AlgorithmsPage />} />
+          <Route path="/credits" element={<CreditsPage />} />
           {publishedPages.map(({ to, Component }) => (
             <Route key={to} path={to} element={<Component />} />
           ))}
