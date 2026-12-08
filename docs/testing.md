@@ -7,25 +7,28 @@ For installation and the full command reference, see
 
 ## Current coverage
 
-The suite currently contains 72 tests across fifteen files:
+The suite currently contains 85 tests across eighteen files:
 
-| File                                                                                                                    | Tests | Coverage                                                                                                                                                                                                   |
-| ----------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`src/App.test.tsx`](../src/App.test.tsx)                                                                               | 7     | Home heading and brand class, Algorithms and Credits routes, unknown routes, 404 recovery, Credits author/license/notice links, and footer navigation to Credits.                                          |
-| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)                             | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                                                                             |
-| [`src/components/topics/TopicDirectory.test.tsx`](../src/components/topics/TopicDirectory.test.tsx)                     | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results.                                                    |
-| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                                         | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                                                                                  |
-| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx)                       | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                                                                       |
-| [`src/catalog/buildPageCatalog.test.ts`](../src/catalog/buildPageCatalog.test.ts)                                       | 3     | Metadata and component association, the derived URL, and errors for a page without metadata or metadata without a page.                                                                                    |
-| [`src/algorithms/sorting/bubbleSort.test.ts`](../src/algorithms/sorting/bubbleSort.test.ts)                             | 6     | Mixed order, empty and single-value inputs, sorted and reverse-ordered inputs, negatives and duplicates, separate return arrays, and input preservation.                                                   |
-| [`src/algorithms/sorting/createBubbleSortTrace.test.ts`](../src/algorithms/sorting/createBubbleSortTrace.test.ts)       | 5     | Trace event order and indexes, one no-swap pass for sorted input, empty and single-value lifecycles, and independent snapshots and input.                                                                  |
-| [`src/playback/useTracePlayback.test.ts`](../src/playback/useTracePlayback.test.ts)                                     | 17    | Initial state, navigation and seek bounds, Reset, empty and single-step traces, timed advancement and completion, custom delays and delay changes, pause/resume, manual cancellation, and unmount cleanup. |
-| [`src/components/trace/TraceWindow.test.tsx`](../src/components/trace/TraceWindow.test.tsx)                             | 4     | Manual navigation, counter and supplied renderer updates, disabled boundaries, empty state, Play/Pause and resuming to completion, live-counter settings, and speed selection during playback.             |
-| [`src/components/visualizations/createArrayFrames.test.ts`](../src/components/visualizations/createArrayFrames.test.ts) | 2     | Stable item IDs for duplicates and nonadjacent swaps, with intervening items and earlier frames preserved.                                                                                                 |
-| [`src/components/visualizations/ArrayVisualizer.test.tsx`](../src/components/visualizations/ArrayVisualizer.test.tsx)   | 1     | Accessible array order before and after a swap, without exposing a duplicate animated list.                                                                                                                |
-| [`src/components/trace/ArrayInput.test.tsx`](../src/components/trace/ArrayInput.test.tsx)                               | 3     | Controlled editing, button and Enter submission, accessible instructions/errors, and unique associations for multiple instances.                                                                           |
-| [`src/pages/algorithms/sorting/bubble-sort/page.test.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.test.tsx)   | 2     | Validated loading and reloading, playback and speed reset, preserved input focus, and keeping the current trace on invalid input before a valid correction.                                                |
-| [`src/hooks/useArrayTrace.test.ts`](../src/hooks/useArrayTrace.test.ts)                                                 | 4     | Supplied generator initialization and frame conversion, editing without rerecording, valid loads and run IDs, and invalid-input preservation followed by valid correction.                                 |
+| File                                                                                                                                                  | Tests | Coverage                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`src/App.test.tsx`](../src/App.test.tsx)                                                                                                             | 7     | Home heading and brand class, Algorithms and Credits routes, unknown routes, 404 recovery, Credits author/license/notice links, and footer navigation to Credits.                                          |
+| [`src/components/layout/SiteHeader.test.tsx`](../src/components/layout/SiteHeader.test.tsx)                                                           | 10    | Desktop category dropdowns and mobile navigation interactions.                                                                                                                                             |
+| [`src/components/topics/TopicDirectory.test.tsx`](../src/components/topics/TopicDirectory.test.tsx)                                                   | 4     | Case-insensitive search, whitespace handling, description matching, clearing, difficulty selection, combined filters, result counts, and empty results.                                                    |
+| [`src/pages/HomePage.test.tsx`](../src/pages/HomePage.test.tsx)                                                                                       | 3     | The Explore anchor and target, category destinations, and both GitHub contribution links.                                                                                                                  |
+| [`src/components/topics/DirectoryCard.test.tsx`](../src/components/topics/DirectoryCard.test.tsx)                                                     | 1     | Algorithm difficulty and complexity text, plus hiding and showing the trace badge when props change.                                                                                                       |
+| [`src/catalog/buildPageCatalog.test.ts`](../src/catalog/buildPageCatalog.test.ts)                                                                     | 3     | Metadata and component association, the derived URL, and errors for a page without metadata or metadata without a page.                                                                                    |
+| [`src/algorithms/sorting/bubble-sort/bubbleSort.test.ts`](../src/algorithms/sorting/bubble-sort/bubbleSort.test.ts)                                   | 6     | Mixed order, empty and single-value inputs, sorted and reverse-ordered inputs, negatives and duplicates, separate return arrays, and input preservation.                                                   |
+| [`src/algorithms/sorting/selection-sort/selectionSort.test.ts`](../src/algorithms/sorting/selection-sort/selectionSort.test.ts)                       | 6     | Mixed order, empty and single-value inputs, already-sorted input with a separate return array, reverse-order input preservation, and negatives, zero, and duplicates.                                      |
+| [`src/algorithms/sorting/selection-sort/createSelectionSortTrace.test.ts`](../src/algorithms/sorting/selection-sort/createSelectionSortTrace.test.ts) | 5     | Ordered snapshots and a nonadjacent swap, comparisons without swaps on sorted input, empty/single-value lifecycles, and snapshot/input independence.                                                       |
+| [`src/algorithms/sorting/bubble-sort/createBubbleSortTrace.test.ts`](../src/algorithms/sorting/bubble-sort/createBubbleSortTrace.test.ts)             | 5     | Trace event order and indexes, one no-swap pass for sorted input, empty and single-value lifecycles, and independent snapshots and input.                                                                  |
+| [`src/playback/useTracePlayback.test.ts`](../src/playback/useTracePlayback.test.ts)                                                                   | 17    | Initial state, navigation and seek bounds, Reset, empty and single-step traces, timed advancement and completion, custom delays and delay changes, pause/resume, manual cancellation, and unmount cleanup. |
+| [`src/components/trace/TraceWindow.test.tsx`](../src/components/trace/TraceWindow.test.tsx)                                                           | 4     | Manual navigation, counter and supplied renderer updates, disabled boundaries, empty state, Play/Pause and resuming to completion, live-counter settings, and speed selection during playback.             |
+| [`src/components/visualizations/createArrayFrames.test.ts`](../src/components/visualizations/createArrayFrames.test.ts)                               | 2     | Stable item IDs for duplicates and nonadjacent swaps, with intervening items and earlier frames preserved.                                                                                                 |
+| [`src/components/visualizations/ArrayVisualizer.test.tsx`](../src/components/visualizations/ArrayVisualizer.test.tsx)                                 | 1     | Accessible array order before and after a swap, without exposing a duplicate animated list.                                                                                                                |
+| [`src/components/trace/ArrayInput.test.tsx`](../src/components/trace/ArrayInput.test.tsx)                                                             | 3     | Controlled editing, button and Enter submission, accessible instructions/errors, and unique associations for multiple instances.                                                                           |
+| [`src/pages/algorithms/sorting/bubble-sort/page.test.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.test.tsx)                                 | 2     | Validated loading and reloading, playback and speed reset, preserved input focus, and keeping the current trace on invalid input before a valid correction.                                                |
+| [`src/pages/algorithms/sorting/selection-sort/page.test.tsx`](../src/pages/algorithms/sorting/selection-sort/page.test.tsx)                           | 2     | Comparisons before a nonadjacent swap, preserving values and counter text on invalid input, valid-load error clearing, playback/speed reset, and input focus.                                              |
+| [`src/hooks/useArrayTrace.test.ts`](../src/hooks/useArrayTrace.test.ts)                                                                               | 4     | Supplied generator initialization and frame conversion, editing without rerecording, valid loads and run IDs, and invalid-input preservation followed by valid correction.                                 |
 
 The six desktop header tests cover opening, toggling closed, outside clicks,
 Escape with focus restoration, switching between categories, and selecting a
@@ -108,10 +111,16 @@ src/
   App.test.tsx
   algorithms/
     sorting/
-      bubbleSort.ts
-      bubbleSort.test.ts
-      createBubbleSortTrace.ts
-      createBubbleSortTrace.test.ts
+      bubble-sort/
+        bubbleSort.ts
+        bubbleSort.test.ts
+        createBubbleSortTrace.ts
+        createBubbleSortTrace.test.ts
+      selection-sort/
+        selectionSort.ts
+        selectionSort.test.ts
+        createSelectionSortTrace.ts
+        createSelectionSortTrace.test.ts
   catalog/
     buildPageCatalog.ts
     buildPageCatalog.test.ts
@@ -145,6 +154,9 @@ src/
     algorithms/
       sorting/
         bubble-sort/
+          page.tsx
+          page.test.tsx
+        selection-sort/
           page.tsx
           page.test.tsx
   hooks/
@@ -389,12 +401,12 @@ when they are part of the behavior being tested.
 A regular function does not need React rendering. Import it, call it with a known
 input, and assert its return value or other intended effects.
 
-The current [Bubble Sort tests](../src/algorithms/sorting/bubbleSort.test.ts)
+The current [Bubble Sort tests](../src/algorithms/sorting/bubble-sort/bubbleSort.test.ts)
 import `bubbleSort`, call it with numeric arrays, and use `toEqual` for expected
 values. No DOM or router is involved. Run them with:
 
 ```bash
-npm run test -- src/algorithms/sorting/bubbleSort.test.ts
+npm run test -- src/algorithms/sorting/bubble-sort/bubbleSort.test.ts
 ```
 
 The sorted-copy contract needs more than a sorted result. These two checks
@@ -473,7 +485,7 @@ grows.
 Run the trace tests with:
 
 ```bash
-npm run test -- src/algorithms/sorting/createBubbleSortTrace.test.ts
+npm run test -- src/algorithms/sorting/bubble-sort/createBubbleSortTrace.test.ts
 ```
 
 For input `[2, 1]`, the expected trace is a start snapshot, comparison at indexes
@@ -663,6 +675,26 @@ the current values and step, exposes the error as the field's description, and
 then clears it after valid input containing zero and repeated negative values.
 These checks do not verify horizontal scrolling or animated movement.
 
+Run Selection Sort's two page tests with:
+
+```bash
+npm run test -- src/pages/algorithms/sorting/selection-sort/page.test.tsx
+```
+
+The first loads `[3, 2, 1]` through the real form. Two Next clicks leave the values
+unchanged while comparisons are selected; the third swaps positions 0 and 2,
+producing `[1, 2, 3]`. This protects the page's algorithm-specific wiring rather
+than only checking that a trace window renders.
+
+The second saves the current values and counter text, submits `3,,1`, and verifies
+the error and unchanged recording. A valid load of `0,-2,-2` clears the error,
+returns playback to step 1 and speed 1, and preserves input focus. Save counter
+text with `.textContent` and compare it with a fresh query; keeping a DOM element
+reference alone does not preserve its previous text. Use `toHaveValue("1")` to
+check the selected speed: a select's text includes every option, regardless of
+which one is selected. These tests use the shared accessible Array values list
+and do not measure colors, animations, or layout.
+
 ## Test visualization identities and reading order
 
 Run the visualization regression tests with:
@@ -759,6 +791,12 @@ not the appearance of its SVG illustration.
 
 Run the app and inspect desktop and mobile widths before submitting UI changes:
 
+For both Bubble Sort and Selection Sort, check the practice disclosure by
+clicking blank space near the top, bottom, and right edge of its header row.
+Each point should toggle the answer. Tab to the summary and check Enter and
+Space; clicking inside the expanded answer should leave it open. Keep this check
+in the browser, since jsdom does not measure padding or mouse hit areas.
+
 | Area               | Check                                                                                                                                                                                                                     |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Header             | Desktop dropdowns and mobile navigation switch at 768px; outside clicks close menus; Escape closes menus and returns keyboard focus to the trigger.                                                                       |
@@ -774,13 +812,18 @@ Run the app and inspect desktop and mobile widths before submitting UI changes:
 | 404                | An unknown URL shows the centered page and illustration; Go Home opens `/`; Explore Topics opens `/algorithms`; recovery links have visible keyboard focus.                                                               |
 | Motion and layout  | Reduced-motion settings suppress optional animations and smooth scrolling; no content overlaps or causes sideways scrolling.                                                                                              |
 
-The catalog currently contains published Sorting and Bubble Sort pages, so
-Bubble Sort appears in both directories and the recommendations. Its
+The catalog currently contains published Sorting, Bubble Sort, and Selection
+Sort pages. Both algorithms appear in both directories with Live trace badges;
+Bubble Sort also appears in the curated recommendations. Its
 `hasLiveTrace: true` enables the card badge. During lesson review, check the
 header's Beginner, O(n²) average and worst, and purple Interactive trace rows at
 desktop and mobile widths. Unpublishing Bubble Sort removes its cards and
 recommendation and makes its URL show the 404 page. Filtering tests
 use fixtures regardless of these publication settings.
+Selection Sort's header shows Beginner, O(n²) comparisons, and Interactive trace.
+Its two page integration tests complement six algorithm tests and five collector
+tests. Inspect the layout, code and practice disclosures, and trace controls in
+the browser before merging.
 Navbar destinations for planned pages and draft catalog URLs show the 404 page;
 published directory cards should lead to their generated routes. Use the
 [routing guide](architecture.md#routing-and-static-hosting) to distinguish expected

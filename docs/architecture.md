@@ -46,28 +46,30 @@ The application is currently frontend-only. Vite produces static assets in
 
 ## Current components and pages
 
-| File                                                                                                          | Responsibility                                                                                                                             |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                                   | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                                               |
-| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                                 | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.                                  |
-| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                                 | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.                                            |
-| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                             | Renders the shared RabbitNotation wordmark.                                                                                                |
-| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                             | Renders the shared section heading, eyebrow, and description from props.                                                                   |
-| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                         | Composes the responsive headline, description, action links, note, and illustration.                                                       |
-| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                         | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.                                        |
-| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                             | Owns the category card data, section heading, and responsive grid.                                                                         |
-| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                                 | Renders a category link using its text, icon, destination, and accent-color props.                                                         |
-| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                                 | Owns the learning-step data and responsive grid within a full-width section background.                                                    |
-| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                                 | Renders one numbered learning step using its icon, title, and description props.                                                           |
-| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)                   | Composes the contribution artwork, heading, description, and GitHub link.                                                                  |
-| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                             | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing.                                |
-| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                         | Selects published algorithm-area pages, composes the directory and introduction, and filters curated recommendations and sidebar entries.  |
-| [`pages/algorithms/sorting/page.tsx`](../src/pages/algorithms/sorting/page.tsx)                               | Composes the published Sorting topic, filters its lesson directory, and supplies the overview, example, practical uses, and sidebar links. |
-| [`pages/algorithms/sorting/metadata.ts`](../src/pages/algorithms/sorting/metadata.ts)                         | Publishes Sorting as a topic with a title and description, without algorithm-specific metadata.                                            |
-| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)       | Composes the Bubble Sort lesson, shared input and trace, worked pass, reusable code example, time/memory explanation, and sidebar.         |
-| [`pages/algorithms/sorting/bubble-sort/metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts) | Supplies Bubble Sort's title, description, publication status, kind, difficulty, complexity, and trace flag.                               |
-| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                                     | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.                                      |
-| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx)       | Draws the decorative branching paths and missing destination using SVG.                                                                    |
+| File                                                                                                                | Responsibility                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`components/layout/Container.tsx`](../src/components/layout/Container.tsx)                                         | Centers content within a maximum width of 1160px and provides responsive horizontal padding.                                               |
+| [`components/layout/SiteHeader.tsx`](../src/components/layout/SiteHeader.tsx)                                       | Owns the navigation data, desktop dropdowns, mobile panel, event handling, and GitHub contribution links.                                  |
+| [`components/layout/SiteFooter.tsx`](../src/components/layout/SiteFooter.tsx)                                       | Renders the shared wordmark, category navigation, GitHub link, open-source note, and copyright.                                            |
+| [`components/ui/Wordmark.tsx`](../src/components/ui/Wordmark.tsx)                                                   | Renders the shared RabbitNotation wordmark.                                                                                                |
+| [`components/home/SectionHeading.tsx`](../src/components/home/SectionHeading.tsx)                                   | Renders the shared section heading, eyebrow, and description from props.                                                                   |
+| [`components/home/HomeHero.tsx`](../src/components/home/HomeHero.tsx)                                               | Composes the responsive headline, description, action links, note, and illustration.                                                       |
+| [`components/home/HeroIllustration.tsx`](../src/components/home/HeroIllustration.tsx)                               | Renders the decorative rings, orbit outlines, center badge, labels, and reduced-motion-aware pulse.                                        |
+| [`components/home/ExploreSection.tsx`](../src/components/home/ExploreSection.tsx)                                   | Owns the category card data, section heading, and responsive grid.                                                                         |
+| [`components/home/CategoryCard.tsx`](../src/components/home/CategoryCard.tsx)                                       | Renders a category link using its text, icon, destination, and accent-color props.                                                         |
+| [`components/home/LearningLoop.tsx`](../src/components/home/LearningLoop.tsx)                                       | Owns the learning-step data and responsive grid within a full-width section background.                                                    |
+| [`components/home/LearningStep.tsx`](../src/components/home/LearningStep.tsx)                                       | Renders one numbered learning step using its icon, title, and description props.                                                           |
+| [`components/home/ContributionSection.tsx`](../src/components/home/ContributionSection.tsx)                         | Composes the contribution artwork, heading, description, and GitHub link.                                                                  |
+| [`pages/HomePage.tsx`](../src/pages/HomePage.tsx)                                                                   | Composes the hero, category cards, learning loop, and contribution section, with page-specific top spacing.                                |
+| [`pages/Algorithms.tsx`](../src/pages/Algorithms.tsx)                                                               | Selects published algorithm-area pages, composes the directory and introduction, and filters curated recommendations and sidebar entries.  |
+| [`pages/algorithms/sorting/page.tsx`](../src/pages/algorithms/sorting/page.tsx)                                     | Composes the published Sorting topic, filters its lesson directory, and supplies the overview, example, practical uses, and sidebar links. |
+| [`pages/algorithms/sorting/metadata.ts`](../src/pages/algorithms/sorting/metadata.ts)                               | Publishes Sorting as a topic with a title and description, without algorithm-specific metadata.                                            |
+| [`pages/algorithms/sorting/bubble-sort/page.tsx`](../src/pages/algorithms/sorting/bubble-sort/page.tsx)             | Composes the Bubble Sort lesson, shared input and trace, worked pass, reusable code example, time/memory explanation, and sidebar.         |
+| [`pages/algorithms/sorting/bubble-sort/metadata.ts`](../src/pages/algorithms/sorting/bubble-sort/metadata.ts)       | Supplies Bubble Sort's title, description, publication status, kind, difficulty, complexity, and trace flag.                               |
+| [`pages/algorithms/sorting/selection-sort/page.tsx`](../src/pages/algorithms/sorting/selection-sort/page.tsx)       | Composes Selection Sort using shared input, trace, sidebar, code view, worked search, complexity, practice, and header metadata.           |
+| [`pages/algorithms/sorting/selection-sort/metadata.ts`](../src/pages/algorithms/sorting/selection-sort/metadata.ts) | Describes the Selection Sort lesson and enables its publication and trace availability.                                                    |
+| [`pages/NotFoundPage.tsx`](../src/pages/NotFoundPage.tsx)                                                           | Displays the centered 404 message, illustration, and links to the home page and Algorithms directory.                                      |
+| [`components/not-found/NotFoundIllustration.tsx`](../src/components/not-found/NotFoundIllustration.tsx)             | Draws the decorative branching paths and missing destination using SVG.                                                                    |
 
 [`pages/CreditsPage.tsx`](../src/pages/CreditsPage.tsx) credits the four imported
 icon sets, Feather's original artwork, and the React Icons component library.
@@ -130,7 +132,7 @@ concrete examples.
 
 The page eyebrow identifies the top-level category. A Sorting page and a Bubble
 Sort lesson both use `eyebrow="Algorithms"` on `TopicHeader`; the Bubble Sort
-scaffold already does this. Section eyebrows such as "Overview" are separate
+lesson already does this. Section eyebrows such as "Overview" are separate
 text-only labels. The current Algorithms
 page omits its page eyebrow and supplies "All levels" and "Self-paced" metadata.
 
@@ -140,6 +142,12 @@ available; ordinary `#id` anchors target those sections. `TopicDirectory`
 currently owns the fixed ID `topics`, so use one
 directory per page. Breadcrumb arrays are still supplied explicitly; automatic
 generation is [planned contributor work](#planned-contributor-feature-automatic-breadcrumbs).
+
+Both sorting lessons use native `details` and `summary` elements for practice
+answers. Put the header padding on `summary`, with answer content in a separate
+padded wrapper. This lets the full collapsed header row toggle the disclosure,
+including its blank padding, and retains native keyboard behavior. Padding the
+outer `details` instead creates nonclickable space around the summary.
 
 The Sorting page uses the same layout with a directory and two article sections.
 Its `overview` explains sorting and shows `[4, 1, 3]` becoming `[1, 3, 4]` in a
@@ -332,7 +340,7 @@ The shared route prefixes and page routes in `SiteHeader` define the link URLs;
 adding a navigation entry alone does not create its page.
 
 The other main directory routes, including `/concepts`, `/data-structures`, and
-`/patterns`, are not registered yet. Bubble Sort's URL opens its scaffold when
+`/patterns`, are not registered yet. Bubble Sort's URL opens its lesson when
 published and reaches the not-found route when unpublished. Draft and unknown routes render the
 shared header and footer around `NotFoundPage`. Its "Go Home" link targets `/`,
 and "Explore Topics" targets `/algorithms`.
@@ -429,9 +437,9 @@ job. GitHub's repository settings separately make that check required and requir
 pull requests for changes to `main`. Those protection settings are managed on
 GitHub, not by the workflow file.
 
-## Current algorithm implementation
+## Current algorithm implementations
 
-[`src/algorithms/sorting/bubbleSort.ts`](../src/algorithms/sorting/bubbleSort.ts)
+[`src/algorithms/sorting/bubble-sort/bubbleSort.ts`](../src/algorithms/sorting/bubble-sort/bubbleSort.ts)
 exports `bubbleSort(values, onStep?)`. It accepts a number array and an optional
 callback receiving `ArrayTraceStep` values, returns a new array sorted from
 smallest to largest, and leaves the input unchanged. It has no React, page, timer,
@@ -451,6 +459,40 @@ skip creating trace snapshots. With a callback, snapshot copying and storage add
 the costs described below. The six unit tests cover representative orderings, empty and single-value
 inputs, duplicates and negatives, a separate return array, and preserved input.
 
+[`selectionSort.ts`](../src/algorithms/sorting/selection-sort/selectionSort.ts)
+exports `selectionSort(values, onStep?)`. It also returns a new ascending array and leaves
+the input unchanged. For each output position, it scans the remaining values,
+remembers the index of the smallest, and swaps only when that index differs from
+the output position. Sorting algorithms and their tests are grouped in individual
+folders under `src/algorithms/sorting/`.
+
+Selection Sort makes `O(n²)` comparisons even for already-sorted input and at most
+`n - 1` swaps for a nonempty input. Its copy takes `O(n)` extra space. Six unit
+tests cover mixed, sorted, reverse, empty, single-value, negative, zero, and
+duplicate cases, plus the returned-copy and input-preservation contracts. Its
+optional trace callback emits a starting snapshot, each actual comparison before
+the comparison, each swap after exchanging the values, and a final sorted
+snapshot. Every event copies the working array; already-placed values do not
+produce swap events.
+[`createSelectionSortTrace`](../src/algorithms/sorting/selection-sort/createSelectionSortTrace.ts)
+collects those events by calling the existing implementation and returning its
+steps. Five collector tests verify a complete recording with a nonadjacent swap,
+three comparisons without swaps for sorted input, start/completion for empty and
+single-value inputs, and independence of snapshots and input. Unlike Bubble Sort,
+Selection Sort does not stop after a no-swap pass. Its page now composes
+`TopicLayout`, breadcrumbs, `TopicHeader`, `ArrayInput`, and `TraceWindow` with
+`ArrayVisualizer`. Inside the component, it calls
+`useArrayTrace(createSelectionSortTrace, [4, 1, 3, 2])`; the input stays outside
+the keyed window. Its sections include an overview, worked search, shared code
+viewer with pseudocode and actual source, time/memory explanation, and practice.
+The header reads difficulty and complexity from metadata and conditionally shows
+the highlighted Interactive trace row. Both `published` and `hasLiveTrace` are
+true for local preview. Two page tests verify comparisons before a nonadjacent
+swap, preservation of values and counter text on invalid input, and error
+clearing, playback/speed reset, and preserved input focus after a valid load.
+Desktop/mobile lesson review is complete, including full-row practice toggling
+by mouse, Enter, and Space on both sorting lessons.
+
 ## Current array trace recording
 
 [`src/trace/arrayTraceStep.ts`](../src/trace/arrayTraceStep.ts) defines a shared
@@ -463,7 +505,7 @@ each neighboring pair, `swap` after exchanging that pair, and `complete` before
 returning the result. Every event gets its own values array. Completion is
 reported even for empty, single-value, and already sorted inputs.
 
-[`createBubbleSortTrace`](../src/algorithms/sorting/createBubbleSortTrace.ts)
+[`createBubbleSortTrace`](../src/algorithms/sorting/bubble-sort/createBubbleSortTrace.ts)
 collects those events: it creates a typed steps array, calls `bubbleSort` with a
 callback that appends each event, and returns the collected `ArrayTraceStep[]`.
 It reuses the sorting implementation rather than repeating its loops. These
@@ -533,8 +575,8 @@ The Bubble Sort page owns its pseudocode text and imports
 inside the Code `TopicSection`. Other lessons can use different strings and
 language labels with the same components. The source is rendered as text, not
 executed. The page also uses `TopicBody` and `OnThisPage` for the overview,
-interactive trace, worked pass, Code, and time/memory sections. Practice and
-final lesson review remain in progress.
+interactive trace, worked pass, Code, time/memory, and practice sections. Both
+sorting lessons now use the shared code display and have completed lesson review.
 
 ## Current array input form
 
@@ -751,42 +793,40 @@ and validation complexity. Revisit these alternatives after measuring the first
 implementation. Trace storage overhead should be explained separately from the
 algorithm's own auxiliary space.
 
-The initial array step format, Bubble Sort recording, bounded array input, and
+The initial array step format, Bubble Sort and Selection Sort recordings, bounded array input, and
 per-run playback reset are implemented. General trace limits, runtime trace
 validation, and additional renderers remain to be built. Other input domains
-will need their own validation and limits. Bubble Sort will be the first
-complete algorithm lesson.
+will need their own validation and limits. Bubble Sort and Selection Sort are
+the first two complete algorithm lessons.
 
 ## Planned reusable trace interface
 
-Build a shared trace window for contributors to reuse across algorithms and data
-structures. A lesson supplies its display name, input values, and a function
+The shared trace window is now reused by both sorting lessons. Further algorithm
+and data-structure lessons should use the same boundaries. A lesson supplies its display name, input values, and a function
 that generates the trace. The name is a label; the supplied function determines
 the actual execution steps. Do not select algorithm behavior from a title string.
 
-The proposed responsibilities are:
+The current responsibilities and planned extensions are:
 
-- `TraceWindow` supplies the shared panel, heading, status, input-control area,
-  current-step explanation area, and playback controls.
+- `TraceWindow` supplies the shared panel, heading, step counter, and playback
+  controls. Domain-specific input stays outside the keyed window; the supplied
+  renderer handles the current-step visualization and explanation.
 - Shared playback state tracks the current step, play/pause, stepping, reset,
   speed, and seeking without inspecting array, tree, or graph internals.
 - The window accepts the step list and a renderer through a render prop or
   children callback. Keep its step type generic so it is not tied to number arrays.
-- `ArrayVisualizer` renders numeric snapshots as bars or numbered cells. Add a
-  display option when both modes are needed; they share the array step format.
-- `TreeVisualizer` renders nodes and parent/child connections. Its snapshots
+- `ArrayVisualizer` renders numeric snapshots as numbered cells. Bar mode is
+  planned; add a display option when both modes are needed.
+- A future `TreeVisualizer` would render nodes and parent/child connections. Its snapshots
   need topology as well as values. A graph renderer likewise needs vertices and
   edges, with its own highlighting information.
 - Labels such as "value" or "node" belong to the relevant domain interface.
   Changing a label alone does not provide the data needed to render a tree.
 
-For the first lesson, connect `createBubbleSortTrace` to the window and an array
-renderer. Build the shared shell and controls for this working case, then add
-other renderers as those lessons arrive. The playback hook and first
-generic window are implemented with a numbered-cell renderer, counter, and
-operation explanations, and a separate reusable array input. Bar mode, other domain renderers,
-extensions to the
-initial prop API remain planned.
+Both `createBubbleSortTrace` and `createSelectionSortTrace` now supply recordings
+through the same hook, generic window, numbered-cell renderer, and separate
+reusable input. Add other renderers when those lessons arrive. Bar mode,
+additional domains, and extensions to the initial prop API remain planned.
 
 ### Array swap motion
 

@@ -3,14 +3,14 @@ import TopicHeader from "../../../../components/topics/TopicHeader";
 import { metadata } from "./metadata";
 import Breadcrumbs from "../../../../components/topics/Breadcrumbs";
 import TraceWindow from "../../../../components/trace/TraceWindow";
-import { createBubbleSortTrace } from "../../../../algorithms/sorting/createBubbleSortTrace";
+import { createBubbleSortTrace } from "../../../../algorithms/sorting/bubble-sort/createBubbleSortTrace";
 import ArrayVisualizer from "../../../../components/visualizations/ArrayVisualizer";
 import ArrayInput from "../../../../components/trace/ArrayInput";
 import { useArrayTrace } from "../../../../hooks/useArrayTrace";
 import TopicBody from "../../../../components/topics/TopicBody";
 import TopicSection from "../../../../components/topics/TopicSection";
 import OnThisPage from "../../../../components/topics/OnThisPage";
-import bubbleSortSource from "../../../../algorithms/sorting/bubbleSort.ts?raw";
+import bubbleSortSource from "../../../../algorithms/sorting/bubble-sort/bubbleSort.ts?raw";
 import CodeExample from "../../../../components/code/CodeExample";
 import { LuBookOpen, LuClock, LuCheck } from "react-icons/lu";
 
@@ -71,9 +71,9 @@ export default function BubbleSort() {
             sections={[
               { id: "overview", label: "The idea" },
               { id: "trace", label: "Interactive trace" },
-              { id: "one-pass", label: "One pass" },
+              { id: "one-pass", label: "One Pass" },
               { id: "code", label: "Code" },
-              { id: "complexity", label: "Time and memory" },
+              { id: "complexity", label: "Time and Memory" },
               { id: "practice", label: "Practice" },
             ]}
           />
@@ -189,24 +189,26 @@ export default function BubbleSort() {
           title="Predict the first pass."
           description="Start with [3, 2, 1]. What will the array look like after one pass from left to right?"
         >
-          <details className="rounded-md border border-border bg-panel p-4">
-            <summary className="cursor-pointer text-sm font-medium">
+          <details className="rounded-md border border-border bg-panel">
+            <summary className="cursor-pointer p-4 text-sm font-medium">
               Reveal the answer
             </summary>
 
-            <ol className="mt-4 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-text-secondary">
-              <li>
-                Swap 3 and 2: <code>[2, 3, 1]</code>
-              </li>
-              <li>
-                Swap 3 and 1: <code>[2, 1, 3]</code>
-              </li>
-            </ol>
+            <div className="px-4 pb-4 pt-2">
+              <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-text-secondary">
+                <li>
+                  Swap 3 and 2: <code>[2, 3, 1]</code>
+                </li>
+                <li>
+                  Swap 3 and 1: <code>[2, 1, 3]</code>
+                </li>
+              </ol>
 
-            <p className="mt-4 text-sm leading-relaxed text-text-secondary">
-              The 3 is now in its final position. The 2 and 1 still need another
-              pass.
-            </p>
+              <p className="mt-4 text-sm leading-relaxed text-text-secondary">
+                The 3 is now in its final position. The 2 and 1 still need
+                another pass.
+              </p>
+            </div>
           </details>
         </TopicSection>
       </TopicBody>

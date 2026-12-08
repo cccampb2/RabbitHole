@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createArrayFrames } from "./createArrayFrames";
-import { createBubbleSortTrace } from "../../algorithms/sorting/createBubbleSortTrace";
+import { createBubbleSortTrace } from "../../algorithms/sorting/bubble-sort/createBubbleSortTrace";
 
 it("preserves item identities when values repeat", () => {
   const frames = createArrayFrames(createBubbleSortTrace([2, 1, 2]));

@@ -58,10 +58,11 @@ trace events, shared page components, tests, and publication flags.
 - `/algorithms` shows published catalog pages under `/algorithms/`, followed by
   an introduction and any available recommended lessons. Sorting currently appears
   as a topic card. Bubble Sort is currently published and appears as a lesson
-  card with a Live trace badge and as a recommendation.
+  card with a Live trace badge and as a recommendation. Selection Sort's preview
+  also appears as a lesson card with a Live trace badge.
 - `/algorithms/sorting` shows the Sorting topic, with its lesson directory,
   before-and-after example, practical uses, and sidebar links. Its directory
-  currently lists Bubble Sort. Unpublishing all nested lessons produces the
+  currently lists Bubble Sort and the Selection Sort preview. Unpublishing all nested lessons produces the
   directory's empty state.
 - `/algorithms/sorting/bubble-sort` shows its heading, breadcrumbs, and a basic
   cell trace when published, or the 404 page when unpublished. Its header shows
@@ -76,8 +77,7 @@ trace events, shared page components, tests, and publication flags.
   overview, worked pass, Code, time/memory, and practice sections explain the algorithm.
   In Code, pseudocode is visible and View TypeScript implementation expands
   the actual source used for recording. Both blocks support keyboard focus and
-  scrolling. Practice and final lesson review remain in progress, and bar mode
-  is planned. Initial cell swaps use
+  scrolling. Practice and lesson review are complete; bar mode is planned. Cell swaps use
   brief movement transitions that respect reduced-motion preferences.
   The reusable `ArrayInput` form accepts 1–12 whole-number values between -99
   and 99. Type comma-separated numbers, then click Load Numbers or press Enter
@@ -160,7 +160,7 @@ npm run test -- src/components/topics/TopicDirectory.test.tsx
 
 `--` tells npm to forward the following argument to Vitest. The filename selects
 the test file; `--` itself does not restrict which tests run. The current suite
-has 72 tests across fifteen files. Passing those checks does not verify responsive
+has 85 tests across eighteen files. Passing those checks does not verify responsive
 layout or scrolling; also use the
 [manual browser checklist](testing.md#manual-browser-checklist) for UI changes.
 
@@ -177,12 +177,46 @@ real page files.
 To run the six Bubble Sort tests:
 
 ```bash
-npm run test -- src/algorithms/sorting/bubbleSort.test.ts
+npm run test -- src/algorithms/sorting/bubble-sort/bubbleSort.test.ts
 ```
 
-These call the algorithm directly and check ordering, edge cases, and its
-sorted-copy contract. Trace recording is available through
-[`createBubbleSortTrace`](../src/algorithms/sorting/createBubbleSortTrace.ts), which
+Selection Sort also has six pure-function tests. Run them with:
+
+```bash
+npm run test -- src/algorithms/sorting/selection-sort/selectionSort.test.ts
+```
+
+They check sorting, empty and single-value arrays, an already-sorted input,
+reverse-order input preservation, a separate returned array, and negative/zero/
+duplicate values. Selection Sort also has five trace tests. Run them with:
+
+```bash
+npm run test -- src/algorithms/sorting/selection-sort/createSelectionSortTrace.test.ts
+```
+
+These check ordered comparisons and a nonadjacent swap, comparisons without swaps
+on sorted input, empty/single-value recordings, and independent snapshots and
+input. Its page is currently published for local preview and appears in both
+algorithm directories. It has breadcrumbs, a heading, a shared Numbers form, and
+a shared trace window starting with `[4, 1, 3, 2]`. The overview, worked search,
+pseudocode, actual source view, complexity explanation, and practice are in place.
+Its header shows Beginner, O(n²) comparisons, and Interactive trace. Both
+publication and trace availability are enabled. Two page tests verify the actual
+recording and form integration:
+
+```bash
+npm run test -- src/pages/algorithms/sorting/selection-sort/page.test.tsx
+```
+
+They check comparisons before a nonadjacent swap, preservation of values and
+counter text on invalid input, and valid-load error clearing, playback/speed
+reset, and input focus. Desktop/mobile lesson review is complete. Both sorting
+lessons' practice boxes toggle from the full header row, including blank padding,
+and support Enter and Space while keeping clicks inside the answer from closing it.
+
+The Bubble Sort tests call its algorithm directly and check ordering, edge cases,
+and its sorted-copy contract. Its trace recording is available through
+[`createBubbleSortTrace`](../src/algorithms/sorting/bubble-sort/createBubbleSortTrace.ts), which
 returns recorded array steps. The Bubble Sort page uses `useArrayTrace` to record
 its initial example and accepted Numbers submissions, then passes each recording
 to `TraceWindow`, which renders the
@@ -192,7 +226,7 @@ the values initially stay the same; the following swap snapshot changes their
 order. To run its five trace tests:
 
 ```bash
-npm run test -- src/algorithms/sorting/createBubbleSortTrace.test.ts
+npm run test -- src/algorithms/sorting/bubble-sort/createBubbleSortTrace.test.ts
 ```
 
 These check event order, comparison and swap indexes, stopping after a no-swap
@@ -231,7 +265,8 @@ npm run test -- src/components/trace/TraceWindow.test.tsx
 ```
 
 These tests use string steps to keep the window independent of sorting. Custom
-inputs and additional renderers remain unfinished. Both hook timing and the window's
+input domains beyond the shared number-array form and additional renderers remain
+future work. Both hook timing and the window's
 Play/Pause and speed wiring are tested. Manually check Pause, Reset while playing,
 manual stepping, timeline dragging and keyboard seeking, speed changes during playback,
 and stopping at completion in

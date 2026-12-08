@@ -38,6 +38,15 @@ RabbitNotation is in early development. The repository currently includes:
   before-and-after example, practical uses, and sidebar navigation.
 - A tested Bubble Sort function that returns a sorted copy without changing its
   input and stops after a pass with no swaps.
+- A tested Selection Sort function that returns a sorted copy, finds the smallest
+  remaining value for each position, and skips swaps when it is already in place.
+  It emits start, comparison, swap, and completion snapshots through an optional
+  callback, with a collector returning the recorded steps. Its page reuses the
+  shared number input and trace window, with an overview, worked search,
+  pseudocode, actual source, complexity explanation, and practice. Two page tests
+  verify the algorithm wiring, input validation, and playback reset. The final
+  desktop/mobile review is complete, including practice-header click targets and
+  native keyboard toggling on both lessons.
 - Tested array trace recording through an optional algorithm callback and a
   collector for start, comparison, swap, and completion snapshots.
 - A reusable playback hook for bounded Next, Previous, Reset, and Seek actions, plus
@@ -62,10 +71,10 @@ RabbitNotation is in early development. The repository currently includes:
 - Smooth anchor scrolling and animations that respect reduced-motion preferences.
 - Shared dark-theme colors and typography using Tailwind CSS v4.
 - ESLint, TypeScript checking, and Prettier formatting commands.
-- Seventy-two tests across fifteen files covering routing, 404 recovery, Credits
+- Eighty-five tests across eighteen files covering routing, 404 recovery, Credits
   navigation and attribution links, desktop
   and mobile navigation, homepage links, directory filtering, card metadata,
-  catalog construction and missing-file errors, Bubble Sort behavior, trace
+  catalog construction and missing-file errors, Bubble Sort and Selection Sort behavior, trace
   event order and snapshot independence, manual playback boundaries, timed
   advancement, custom delays and delay changes, seeking boundaries and cancellation,
   pause/resume, timer cancellation, and trace

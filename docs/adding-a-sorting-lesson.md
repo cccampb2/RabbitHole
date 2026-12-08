@@ -10,6 +10,17 @@ explanation; Bubble Sort is the working reference. For a different algorithm,
 change the names, file paths, description, difficulty, and complexity claims.
 Do not copy Bubble Sort's implementation and publish it under another name.
 
+Selection Sort's pure function and six algorithm tests now exist under
+`src/algorithms/sorting/selection-sort/`. The function also emits trace snapshots
+through an optional callback and has a collector with five tests. Its preview
+page reuses the shared input and trace components and contains the lesson's
+explanation, worked search, code, complexity, and practice. Two page tests cover
+its algorithm wiring, validation, playback reset, and input focus. Desktop/mobile
+review is complete, including the practice disclosure's padding and keyboard
+behavior on both sorting lessons. Use the
+examples below to follow that integration or adapt the names
+for a different contribution; avoid replacing existing work without coordinating.
+
 ## 1. Check whether the current trace fits
 
 The existing array renderer supports a fixed-length array of numbers sorted from
@@ -34,7 +45,7 @@ function should still handle empty and single-value arrays in its own tests.
 Create these files:
 
 ```text
-src/algorithms/sorting/
+src/algorithms/sorting/selection-sort/
   selectionSort.ts
   selectionSort.test.ts
   createSelectionSortTrace.ts
@@ -46,19 +57,19 @@ src/pages/algorithms/sorting/selection-sort/
 ```
 
 Keep the sorting logic in `selectionSort.ts`, separate from React. Follow the
-signature in [bubbleSort.ts](../src/algorithms/sorting/bubbleSort.ts): accept
+signature in [bubbleSort.ts](../src/algorithms/sorting/bubble-sort/bubbleSort.ts): accept
 `values: number[]`, an optional `onStep: (step: ArrayTraceStep) => void` callback,
 and return a sorted `number[]`. Import the event type with:
 
 ```ts
-import type { ArrayTraceStep } from "../../trace/arrayTraceStep";
+import type { ArrayTraceStep } from "../../../trace/arrayTraceStep";
 ```
 
 Start with a copy (`const sorted = [...values]`) so the input stays unchanged.
 First test the correct result without using React or the trace. Include unordered,
 sorted, reverse-ordered, empty, single-value, negative, zero, and duplicate inputs.
 Check both input preservation and that the returned array is a separate object.
-Use [Bubble Sort's tests](../src/algorithms/sorting/bubbleSort.test.ts) as examples,
+Use [Bubble Sort's tests](../src/algorithms/sorting/bubble-sort/bubbleSort.test.ts) as examples,
 but test your own algorithm's behavior.
 
 Once sorting works, record these events through the optional callback. These are
@@ -93,7 +104,7 @@ callback:
 
 ```ts
 import { selectionSort } from "./selectionSort";
-import type { ArrayTraceStep } from "../../trace/arrayTraceStep";
+import type { ArrayTraceStep } from "../../../trace/arrayTraceStep";
 
 export function createSelectionSortTrace(values: number[]): ArrayTraceStep[] {
   const steps: ArrayTraceStep[] = [];
@@ -158,8 +169,8 @@ import TraceWindow from "../../../../components/trace/TraceWindow";
 import ArrayVisualizer from "../../../../components/visualizations/ArrayVisualizer";
 import CodeExample from "../../../../components/code/CodeExample";
 import { useArrayTrace } from "../../../../hooks/useArrayTrace";
-import { createSelectionSortTrace } from "../../../../algorithms/sorting/createSelectionSortTrace";
-import source from "../../../../algorithms/sorting/selectionSort.ts?raw";
+import { createSelectionSortTrace } from "../../../../algorithms/sorting/selection-sort/createSelectionSortTrace";
+import source from "../../../../algorithms/sorting/selection-sort/selectionSort.ts?raw";
 import { metadata } from "./metadata";
 
 export default function SelectionSortPage() {
