@@ -1,4 +1,4 @@
-import type { ArrayTraceStep } from "../../trace/arrayTraceStep";
+import type { ArrayTraceStep } from "../../../trace/arrayTraceStep";
 
 export function bubbleSort(
   values: number[],

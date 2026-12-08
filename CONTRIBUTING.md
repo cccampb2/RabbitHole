@@ -115,9 +115,12 @@ and publishing checks. The current array renderer supports comparisons and pair
 swaps; shifts and individual writes need an extension before they can be visualized.
 
 Keep computational code in `src/algorithms/`, separate from page components and
-React state. The first implementation is
-[`bubbleSort`](src/algorithms/sorting/bubbleSort.ts), with its
-[tests](src/algorithms/sorting/bubbleSort.test.ts) beside it. It accepts a number
+React state. Group each sorting algorithm's implementation, trace collector, and
+tests in its own folder, such as `src/algorithms/sorting/bubble-sort/`. Its lesson
+UI remains under `src/pages/algorithms/sorting/bubble-sort/`.
+The first implementation is
+[`bubbleSort`](src/algorithms/sorting/bubble-sort/bubbleSort.ts), with its
+[tests](src/algorithms/sorting/bubble-sort/bubbleSort.test.ts) beside it. It accepts a number
 array, returns a new array in ascending order, and preserves the input.
 
 Agree on input and output types and whether the function may change its input
